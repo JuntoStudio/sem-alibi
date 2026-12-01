@@ -998,15 +998,15 @@ function candidates(c){
   const {n, sus, arm, loc, sol:S} = c, IWs = inv(S.W), ILs = inv(S.L), m = S.m, lv = c.i;
   const T = a => a[lv];
   const out = [];
-  const add = (type, kind, text, f, wt) => out.push({type, kind, text, f, wt});
+  const add = (type, kind, text, f, wt, keys) => out.push({type, kind, text, f, wt, keys});
   const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
   const setOf = (arr, test) => new Set(arr.map((x,idx)=> test(x) ? idx : -1).filter(x=>x>=0));
   const traits = traitDefs(c);
 
   for(const i of range(n)) for(const j of range(n)) if(S.W[i] !== j)
-    add('negSW','pista',`${cap(sN(i))} não tinha ${aN(j)}.`, (W)=>W[i]!==j, T([3,1.4,0.8]));
+    add('negSW','pista',`${cap(sN(i))} não tinha ${aN(j)}.`, (W)=>W[i]!==j, T([3,1.4,0.8]), [`${i}w${j}`]);
   for(const i of range(n)) for(const k of range(n)) if(S.L[i] !== k)
-    add('negSL','pista',`${cap(sN(i))} não esteve ${lE(k)}.`, (W,L)=>L[i]!==k, T([3,1.4,0.8]));
+    add('negSL','pista',`${cap(sN(i))} não esteve ${lE(k)}.`, (W,L)=>L[i]!==k, T([3,1.4,0.8]), [`${i}l${k}`]);
   for(const j of range(n)) for(const k of range(n)){
     if(S.L[IWs[j]] === k) add('posWL','pista',`${cap(aN(j))} estava ${lE(k)}.`, (W,L,IW)=>L[IW[j]]===k, T([1.2,0.8,0.5]));
     else add('negWL','pista',`${cap(aN(j))} não estava ${lE(k)}.`, (W,L,IW)=>L[IW[j]]!==k, T([2,1.4,1]));
@@ -1048,19 +1048,20 @@ function space(n){
 // Clues for the technique of the day. Each is true in the solution.
 function extraCandidates(c, techs){
   const {n, sus, arm, loc, sol:S} = c, out = [];
-  const add = (type, text, f) => out.push({type, kind:'pista', text, f, wt:3, feat:true});
+  // `keys` name the person-weapon and person-place facts a clue is about; a case never gets two clues touching the same fact.
+  const add = (type, text, f, keys) => out.push({type, kind:'pista', text, f, wt:3, feat:true, keys});
   const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
   const fem = (a,b) => sus[a].g==='f' && sus[b].g==='f';
   if(techs.includes('condicional')){
     for(const i of range(n)) for(const k of range(n)) for(const j of range(n)){
-      if(S.L[i]!==k || S.W[i]===j) add('condicional', `Se ${sN(i)} esteve ${lE(k)}, então tinha ${aN(j)}.`, (W,L)=> L[i]!==k || W[i]===j);
-      if(S.W[i]!==j || S.L[i]!==k) add('condicional', `Se ${sN(i)} tinha ${aN(j)}, então não esteve ${lE(k)}.`, (W,L)=> W[i]!==j || L[i]!==k);
+      if(S.L[i]!==k || S.W[i]===j) add('condicional', `Se ${sN(i)} esteve ${lE(k)}, então tinha ${aN(j)}.`, (W,L)=> L[i]!==k || W[i]===j, [`${i}w${j}`, `${i}l${k}`]);
+      if(S.W[i]!==j || S.L[i]!==k) add('condicional', `Se ${sN(i)} tinha ${aN(j)}, então não esteve ${lE(k)}.`, (W,L)=> W[i]!==j || L[i]!==k, [`${i}w${j}`, `${i}l${k}`]);
     }
   }
   if(techs.includes('ouou')){
     const IL = inv(S.L), IW = inv(S.W);
     for(const i of range(n)) for(const j of range(n)) for(const k of range(n))
-      if((S.W[i]===j) !== (S.L[i]===k)) add('ouou', `Ou ${sN(i)} tinha ${aN(j)}, ou esteve ${lE(k)}, mas não as duas coisas.`, (W,L)=> (W[i]===j) !== (L[i]===k));
+      if((S.W[i]===j) !== (S.L[i]===k)) add('ouou', `Ou ${sN(i)} tinha ${aN(j)}, ou esteve ${lE(k)}, mas não as duas coisas.`, (W,L)=> (W[i]===j) !== (L[i]===k), [`${i}w${j}`, `${i}l${k}`]);
     for(const a of range(n)) for(const b of range(n)) if(a < b){
       for(const k of range(n)) if(IL[k]===a || IL[k]===b) add('ouou', `Ou ${sN(a)} ou ${sN(b)} esteve ${lE(k)}.`, (W,L,IWx,ILx)=> ILx[k]===a || ILx[k]===b);
       for(const j of range(n)) if(IW[j]===a || IW[j]===b) add('ouou', `Ou ${sN(a)} ou ${sN(b)} tinha ${aN(j)}.`, (W,L,IWx)=> IWx[j]===a || IWx[j]===b);
@@ -1119,9 +1120,10 @@ function getFull(spec){
   const apply = cl => { let nl = 0; for(let t=0;t<len;t++){ if(test(cl.f, alive[t])) alive[nl++] = alive[t]; } const gained = nl < len; len = nl; return gained; };
   testis.forEach(cl => { apply(cl); chosen.push(cl); });
   const want = [1,2,3][i] + (spec.adj > 0 ? 1 : 0); let got = 0;
-  for(const cl of extras){ if(got >= want || len === 1) break; if(apply(cl)){ cl.forced = true; chosen.push(cl); got++; } }
+  const usedKeys = new Set(), freeTri = cl => !cl.keys || !cl.keys.some(k => usedKeys.has(k)), takeTri = cl => { if(cl.keys) cl.keys.forEach(k => usedKeys.add(k)); };
+  for(const cl of extras){ if(got >= want || len === 1) break; if(freeTri(cl) && apply(cl)){ cl.forced = true; chosen.push(cl); takeTri(cl); got++; } }
   const order = [...candidates(c), ...extras.filter(x => !x.forced).map(x => (x.wt = 1, x))].map(cl => ({cl, key: Math.pow(r(), 1/cl.wt)})).sort((x,y)=>y.key-x.key).map(x=>x.cl);
-  for(const cl of order){ if(len === 1) break; if(apply(cl)) chosen.push(cl); }
+  for(const cl of order){ if(len === 1) break; if(freeTri(cl) && apply(cl)){ chosen.push(cl); takeTri(cl); } }
   const count = list => { let cnt = 0; outer: for(let idx=0; idx<total; idx++){ for(const cl of list) if(!test(cl.f, idx)) continue outer; if(++cnt > 1) return cnt; } return cnt; };
   const trim = TRIMS[String(spec.adj || 0)][i];
   let list = chosen.slice();
