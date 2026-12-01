@@ -176,6 +176,9 @@ table.grid{border-collapse:collapse;margin:0 auto}
 .grid th.rowh.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .grid th.colh.on{transform:translateY(-2px)}
 .btn:disabled.ghost{opacity:.35}
+.tk-s{font-weight:700}
+.tk-w,.tk-l{font-weight:600;color:var(--blue)}
+.clue.struck .tk-w,.clue.struck .tk-l,.clue.struck .tk-s{color:inherit}
 .cell.v4{color:var(--blue);font-family:var(--f-type);font-weight:700;font-size:18px;opacity:.55}
 .cell.v3{color:var(--teal);font-family:var(--f-type);font-weight:700;font-size:17px}
 .cell.v2::after{content:"";width:58%;height:58%;border-radius:50%;background:var(--pink);box-shadow:1.5px 1.5px 0 var(--blue)}
@@ -403,6 +406,23 @@ const BR_RE = (() => {
   BR_SUBS.forEach(([a, b]) => { push(a, b); push(cap(a), cap(b)); });
   return list;
 })();
+const HAS_BEHIND = (() => { try{ new RegExp('(?<!x)a', 'u'); return true; }catch(e){ return false; } })();
+// Marks the case's people, weapons and places inside a clue (text already escaped).
+const decoCache = new WeakMap();
+function decorate(text, c){
+  let d = decoCache.get(c);
+  if(!d){
+    const toks = [];
+    c.sus.forEach(x => toks.push([x.curto, `<b class="tk-s">${x.curto}</b>`]));
+    c.arm.forEach(x => toks.push([x.base, `<span class="tk-w">${x.ic}\u00a0${x.base}</span>`]));
+    c.loc.forEach(x => { const noun = x.nome.replace(/^(o|a|os|as) /, ''); toks.push([noun, `<span class="tk-l">${x.ic}\u00a0${noun}</span>`]); });
+    toks.sort((a, b) => b[0].length - a[0].length);
+    const map = new Map(toks), alt = toks.map(t => reEsc(t[0])).join('|');
+    const re = HAS_BEHIND ? new RegExp(`(?<![\\p{L}])(${alt})(?![\\p{L}])`, 'gu') : new RegExp(`(^|[^\\p{L}])(${alt})(?![\\p{L}])`, 'gu');
+    d = {re, map}; decoCache.set(c, d);
+  }
+  return HAS_BEHIND ? text.replace(d.re, m => d.map.get(m)) : text.replace(d.re, (m, pre, w) => pre + d.map.get(w));
+}
 const brify = s => { if(!BR || !s) return s; for(const [re, b] of BR_RE) s = s.replace(re, b); return s; };
 
 /* ================= dates ================= */
@@ -821,7 +841,7 @@ function makeVictim(r, tema, used){
   used.add(first); used.add(sur);
   return {g, nome:`${first} ${sur}`, papel:pick(r, tema.vitimas)[g]};
 }
-function makeWeapon(r, w){ const v = pick(r, w.variants); return {nome:`${w.art} ${w.base} ${v}`, curto:cap(w.base), ic:w.ic, peso:w.peso, ferida:w.ferida}; }
+function makeWeapon(r, w){ const v = pick(r, w.variants); return {nome:`${w.art} ${w.base} ${v}`, curto:cap(w.base), curtoArt:`${w.art} ${w.base}`, base:w.base, ic:w.ic, peso:w.peso, ferida:w.ferida}; }
 
 /* ================= portraits, assembled from parts ================= */
 const K = '#1B1F3A';
@@ -999,7 +1019,7 @@ function candidates(c){
   const T = a => a[lv];
   const out = [];
   const add = (type, kind, text, f, wt, keys) => out.push({type, kind, text, f, wt, keys});
-  const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
+  const sN = i => sus[i].curto, aN = j => arm[j].curtoArt, lE = k => loc[k].em;
   const setOf = (arr, test) => new Set(arr.map((x,idx)=> test(x) ? idx : -1).filter(x=>x>=0));
   const traits = traitDefs(c);
 
@@ -1050,7 +1070,7 @@ function extraCandidates(c, techs){
   const {n, sus, arm, loc, sol:S} = c, out = [];
   // `keys` name the person-weapon and person-place facts a clue is about; a case never gets two clues touching the same fact.
   const add = (type, text, f, keys) => out.push({type, kind:'pista', text, f, wt:3, feat:true, keys});
-  const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
+  const sN = i => sus[i].curto, aN = j => arm[j].curtoArt, lE = k => loc[k].em;
   const fem = (a,b) => sus[a].g==='f' && sus[b].g==='f';
   if(techs.includes('condicional')){
     for(const i of range(n)) for(const k of range(n)) for(const j of range(n)){
@@ -1089,10 +1109,10 @@ function makeTestimonies(c, r){
   for(const i of range(n)){
     const facts = [];
     for(const k of range(n)){ facts.push([`Estive ${loc[k].em}.`, (W,L)=> L[i]===k]); facts.push([`Não estive ${loc[k].em}.`, (W,L)=> L[i]!==k]); }
-    for(const j of range(n)){ facts.push([`Tinha ${arm[j].nome}.`, (W)=> W[i]===j]); facts.push([`Não tinha ${arm[j].nome}.`, (W)=> W[i]!==j]); }
+    for(const j of range(n)){ facts.push([`Tinha ${arm[j].curtoArt}.`, (W)=> W[i]===j]); facts.push([`Não tinha ${arm[j].curtoArt}.`, (W)=> W[i]!==j]); }
     for(const o of range(n)) if(o !== i){
       for(const k of range(n)) facts.push([`${who(o)} esteve ${loc[k].em}.`, (W,L)=> L[o]===k]);
-      for(const j of range(n)) facts.push([`${who(o)} não tinha ${arm[j].nome}.`, (W)=> W[o]!==j]);
+      for(const j of range(n)) facts.push([`${who(o)} não tinha ${arm[j].curtoArt}.`, (W)=> W[o]!==j]);
     }
     const honest = i !== S.m;
     const ok = facts.filter(([, f]) => f(S.W, S.L, IWs, ILs, S.m) === honest);
@@ -1132,7 +1152,8 @@ function getFull(spec){
     const without = list.filter(x => x !== cl);
     if(count(without) === 1) list = without;
   }
-  const pistas = shuffle(r, list.filter(x => x.kind === 'pista'));
+  const RANK = {negSW:1, negSL:1, posWL:1, negWL:1, tSL:2, tWL:2, pSW:2, pLW:2, trL:2, trW:2, pares:3, ouou:4, condicional:5};
+  const pistas = shuffle(r, list.filter(x => x.kind === 'pista')).map((x, o) => ({x, o})).sort((a, b) => ((RANK[a.x.type] || 2) - (RANK[b.x.type] || 2)) || (a.o - b.o)).map(y => y.x);
   const crime = list.filter(x => x.kind === 'crime');
   const test2 = list.filter(x => x.kind === 'testemunho').sort((a,b) => a.who - b.who);
   pistas.forEach((p,k) => p.label = `Pista ${k+1}`);
@@ -1174,7 +1195,7 @@ function computePath(spec){
     if(!best){ const pr = project(alive, idx => masks.every(mk => mk[idx])); best = {...pr, gain: now - size(pr.W, pr.L, pr.M), labels:[tr('Todas as pistas juntas','Todas as pistas juntas')]}; }
     const facts = [];
     for(let s=0;s<n;s++){
-      if(bits(pW[s]) > 1 && bits(best.W[s]) === 1) facts.push(`${c.sus[s].curto} tinha ${c.arm[Math.log2(best.W[s])].nome}`);
+      if(bits(pW[s]) > 1 && bits(best.W[s]) === 1) facts.push(`${c.sus[s].curto} tinha ${c.arm[Math.log2(best.W[s])].curtoArt}`);
       if(bits(pL[s]) > 1 && bits(best.L[s]) === 1) facts.push(`${c.sus[s].curto} esteve ${c.loc[Math.log2(best.L[s])].em}`);
     }
     if(bits(pM) > 1 && bits(best.M) === 1) facts.push(`o culpado é ${c.sus[Math.log2(best.M)].curto}`);
@@ -1340,7 +1361,7 @@ function renderCase(){
       ${canSay ? `<button class="say" id="sayBtn" type="button">${speaking ? '⏹ Parar a leitura' : '🔊 Ouvir o caso'}</button>` : ''}
       <div class="memo">
         <p class="lbl pink">Relatório da polícia</p>
-        <ul>${c.crime.length ? c.crime.map(t=>`<li>${esc(t.text)}</li>`).join('') : `<li>${tr('Nada de conclusivo. Desta vez, os testemunhos vão ter de falar.','Nada conclusivo. Desta vez, os depoimentos vão ter que falar.')}</li>`}</ul>
+        <ul>${c.crime.length ? c.crime.map(t=>`<li>${decorate(esc(t.text), c)}</li>`).join('') : `<li>${tr('Nada de conclusivo. Desta vez, os testemunhos vão ter de falar.','Nada conclusivo. Desta vez, os depoimentos vão ter que falar.')}</li>`}</ul>
       </div>
     </header>
 
@@ -1357,12 +1378,12 @@ function renderCase(){
     ${c.test.length ? `<section class="sheet">
       <p class="lbl pink">${tr('Testemunhos','Depoimentos')}</p>
       <p class="help">Os inocentes dizem a verdade. O culpado mente.</p>
-      <ul class="testis">${c.test.map(t=>`<li class="testi">${pt(c.sus[t.who],48)}<div><div class="who">${c.sus[t.who].curto}</div><q>${esc(t.text)}</q></div></li>`).join('')}</ul>
+      <ul class="testis">${c.test.map(t=>`<li class="testi">${pt(c.sus[t.who],48)}<div><div class="who">${c.sus[t.who].curto}</div><q>${decorate(esc(t.text), c)}</q></div></li>`).join('')}</ul>
     </section>` : ''}
 
     <section class="sheet">
       <p class="lbl">Pistas</p>
-      <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${esc(p.text)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}</span></button></li>`).join('')}</ol>
+      <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${decorate(esc(p.text), c)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}</span></button></li>`).join('')}</ol>
       <p class="help">${tr('Toca numa pista para a riscar quando já a usaste.','Toque numa pista para riscá-la depois de usar.')}</p>
     </section>
     </div>
@@ -1746,7 +1767,7 @@ function printCaseHTML(c){
     </div>
     ${c.test.length ? `<h3>${tr('Testemunhos','Depoimentos')}: os inocentes dizem a verdade, o culpado mente</h3><ul>${c.test.map(t=>`<li><b>${c.sus[t.who].curto}:</b> «${esc(t.text)}»</li>`).join('')}</ul>` : ''}
     <h3>Pistas</h3>
-    <ol>${c.pistas.map(p=>`<li>${esc(p.text)}</li>`).join('')}</ol>
+    <ol>${c.pistas.map(p=>`<li>${decorate(esc(p.text), c)}</li>`).join('')}</ol>
     <div class="pgrid">${gridHTML(c, {grid:{}, hinted:[]})}</div>
     <p class="pans">Quem? ________________ Com quê? ________________ Onde? ________________</p>
     <p class="psol">Solução: ${c.sus[m].nome}, com ${c.arm[S.W[m]].nome}, ${c.loc[S.L[m]].em}.</p>
