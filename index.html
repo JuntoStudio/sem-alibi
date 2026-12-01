@@ -177,6 +177,8 @@ table.grid{border-collapse:collapse;margin:0 auto}
 .grid th.colh.on{transform:translateY(-2px)}
 .btn:disabled.ghost{opacity:.35}
 .tk-s{font-weight:700}
+.explain{display:block;margin-top:4px;font-size:14.5px;line-height:1.4;color:var(--mute);font-style:italic}
+.explain .tk-w,.explain .tk-l{color:inherit}
 .tk-w,.tk-l{font-weight:600;color:var(--blue)}
 .clue.struck .tk-w,.clue.struck .tk-l,.clue.struck .tk-s{color:inherit}
 .cell.v4{color:var(--blue);font-family:var(--f-type);font-weight:700;font-size:18px;opacity:.55}
@@ -1069,13 +1071,13 @@ function space(n){
 function extraCandidates(c, techs){
   const {n, sus, arm, loc, sol:S} = c, out = [];
   // `keys` name the person-weapon and person-place facts a clue is about; a case never gets two clues touching the same fact.
-  const add = (type, text, f, keys) => out.push({type, kind:'pista', text, f, wt:3, feat:true, keys});
+  const add = (type, text, f, keys, explain) => out.push({type, kind:'pista', text, f, wt:3, feat:true, keys, explain});
   const sN = i => sus[i].curto, aN = j => arm[j].curtoArt, lE = k => loc[k].em;
   const fem = (a,b) => sus[a].g==='f' && sus[b].g==='f';
   if(techs.includes('condicional')){
     for(const i of range(n)) for(const k of range(n)) for(const j of range(n)){
-      if(S.L[i]!==k || S.W[i]===j) add('condicional', `Se ${sN(i)} esteve ${lE(k)}, então tinha ${aN(j)}.`, (W,L)=> L[i]!==k || W[i]===j, [`${i}w${j}`, `${i}l${k}`]);
-      if(S.W[i]!==j || S.L[i]!==k) add('condicional', `Se ${sN(i)} tinha ${aN(j)}, então não esteve ${lE(k)}.`, (W,L)=> W[i]!==j || L[i]!==k, [`${i}w${j}`, `${i}l${k}`]);
+      if(S.L[i]!==k || S.W[i]===j) add('condicional', `Se ${sN(i)} esteve ${lE(k)}, então tinha ${aN(j)}.`, (W,L)=> L[i]!==k || W[i]===j, [`${i}w${j}`, `${i}l${k}`],
+        `Ou seja: se ${sN(i)} não tinha ${aN(j)}, também não esteve ${lE(k)}.`);
     }
   }
   if(techs.includes('ouou')){
@@ -1141,8 +1143,14 @@ function getFull(spec){
   testis.forEach(cl => { apply(cl); chosen.push(cl); });
   const want = [1,2,3][i] + (spec.adj > 0 ? 1 : 0); let got = 0;
   const usedKeys = new Set(), freeTri = cl => !cl.keys || !cl.keys.some(k => usedKeys.has(k)), takeTri = cl => { if(cl.keys) cl.keys.forEach(k => usedKeys.add(k)); };
-  for(const cl of extras){ if(got >= want || len === 1) break; if(freeTri(cl) && apply(cl)){ cl.forced = true; chosen.push(cl); takeTri(cl); got++; } }
-  const order = [...candidates(c), ...extras.filter(x => !x.forced).map(x => (x.wt = 1, x))].map(cl => ({cl, key: Math.pow(r(), 1/cl.wt)})).sort((x,y)=>y.key-x.key).map(x=>x.cl);
+  const condCap = [1,1,2][i]; let nCond = 0;
+  const force = cl => { cl.forced = true; chosen.push(cl); takeTri(cl); got++; if(cl.type === 'condicional') nCond++; };
+  // one clue of each technique of the day first, so every technique shows up
+  for(const t of techs.filter(t => t !== 'testemunhos')){
+    for(const cl of extras){ if(len === 1) break; if(cl.type !== t || cl.forced) continue; if(freeTri(cl) && apply(cl)){ force(cl); break; } }
+  }
+  for(const cl of extras){ if(got >= want || len === 1) break; if(cl.forced) continue; if(cl.type === 'condicional' && nCond >= condCap) continue; if(freeTri(cl) && apply(cl)){ cl.forced = true; chosen.push(cl); takeTri(cl); got++; if(cl.type === 'condicional') nCond++; } }
+  const order = [...candidates(c), ...extras.filter(x => !x.forced && x.type !== 'condicional').map(x => (x.wt = 1, x))].map(cl => ({cl, key: Math.pow(r(), 1/cl.wt)})).sort((x,y)=>y.key-x.key).map(x=>x.cl);
   for(const cl of order){ if(len === 1) break; if(freeTri(cl) && apply(cl)){ chosen.push(cl); takeTri(cl); } }
   const count = list => { let cnt = 0; outer: for(let idx=0; idx<total; idx++){ for(const cl of list) if(!test(cl.f, idx)) continue outer; if(++cnt > 1) return cnt; } return cnt; };
   const trim = TRIMS[String(spec.adj || 0)][i];
@@ -1383,7 +1391,7 @@ function renderCase(){
 
     <section class="sheet">
       <p class="lbl">Pistas</p>
-      <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${decorate(esc(p.text), c)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}</span></button></li>`).join('')}</ol>
+      <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${decorate(esc(p.text), c)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}${p.explain ? `<span class="explain">${decorate(esc(p.explain), c)}</span>` : ''}</span></button></li>`).join('')}</ol>
       <p class="help">${tr('Toca numa pista para a riscar quando já a usaste.','Toque numa pista para riscá-la depois de usar.')}</p>
     </section>
     </div>
@@ -1767,7 +1775,7 @@ function printCaseHTML(c){
     </div>
     ${c.test.length ? `<h3>${tr('Testemunhos','Depoimentos')}: os inocentes dizem a verdade, o culpado mente</h3><ul>${c.test.map(t=>`<li><b>${c.sus[t.who].curto}:</b> «${esc(t.text)}»</li>`).join('')}</ul>` : ''}
     <h3>Pistas</h3>
-    <ol>${c.pistas.map(p=>`<li>${decorate(esc(p.text), c)}</li>`).join('')}</ol>
+    <ol>${c.pistas.map(p=>`<li>${decorate(esc(p.text), c)}${p.explain ? `<br><small>${decorate(esc(p.explain), c)}</small>` : ''}</li>`).join('')}</ol>
     <div class="pgrid">${gridHTML(c, {grid:{}, hinted:[]})}</div>
     <p class="pans">Quem? ________________ Com quê? ________________ Onde? ________________</p>
     <p class="psol">Solução: ${c.sus[m].nome}, com ${c.arm[S.W[m]].nome}, ${c.loc[S.L[m]].em}.</p>
