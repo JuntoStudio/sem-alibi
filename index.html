@@ -181,6 +181,7 @@ table.grid{border-collapse:collapse;margin:0 auto}
 .explain .tk-w,.explain .tk-l{color:inherit}
 .tk-w,.tk-l{font-weight:600;color:var(--blue)}
 .clue.struck .tk-w,.clue.struck .tk-l,.clue.struck .tk-s{color:inherit}
+.cell.point{box-shadow:inset 0 0 0 3px var(--yellow)}
 .cell.v4{color:var(--blue);font-family:var(--f-type);font-weight:700;font-size:18px;opacity:.55}
 .cell.v3{color:var(--teal);font-family:var(--f-type);font-weight:700;font-size:17px}
 .cell.v2::after{content:"";width:58%;height:58%;border-radius:50%;background:var(--pink);box-shadow:1.5px 1.5px 0 var(--blue)}
@@ -1842,26 +1843,138 @@ function refreshGrid(focusKey){
   const u = $('undoBtn'); if(u) u.disabled = !(undoStacks[curSpec().id] || []).length;
   if(focusKey){ const el = document.querySelector(`[data-k="${focusKey}"]`); if(el) el.focus({preventScroll:true}); }
 }
+// ---------- step-by-step help ----------
+const maskCache = {};
+function clueMasks(spec){
+  if(maskCache[spec.id]) return maskCache[spec.id];
+  const c = getFull(spec), n = c.n, {P, PI} = space(n), np = P.length, total = np*np*n;
+  const clues = [...c.crime, ...c.test, ...c.pistas];
+  const masks = clues.map(cl => { const mk = new Uint8Array(total); for(let idx=0; idx<total; idx++){ const m = idx % n, q = (idx / n) | 0, b = q % np, a = (q / np) | 0; mk[idx] = cl.f(P[a], P[b], PI[a], PI[b], m) ? 1 : 0; } return mk; });
+  return maskCache[spec.id] = {clues, masks};
+}
+// From the player's own (correct) marks, finds the next thing they can work out:
+// first from the grid rules alone, otherwise from the smallest group of clues (1 to 3).
+function nextStep(spec, st){
+  const c = getFull(spec), n = c.n, {P} = space(n), np = P.length, total = np*np*n;
+  const {clues, masks} = clueMasks(spec);
+  const FULL = (1<<n) - 1, g = st.grid;
+  const bits = x => { let k = 0; while(x){ x &= x-1; k++; } return k; };
+  const low = x => Math.log2(x & -x);
+  const pW = Array(n).fill(FULL), pL = Array(n).fill(FULL);
+  for(let s=0;s<n;s++) for(let x=0;x<n;x++){ if(g[`A-${s}-${x}`] === 2) pW[s] = 1<<x; if(g[`B-${s}-${x}`] === 2) pL[s] = 1<<x; }
+  for(let s=0;s<n;s++) for(let x=0;x<n;x++){ const a = g[`A-${s}-${x}`], b = g[`B-${s}-${x}`]; if(a === 1 || a === 4) pW[s] &= ~(1<<x); if(b === 1 || b === 4) pL[s] &= ~(1<<x); }
+  const cMarks = [];
+  for(let k=0;k<n;k++) for(let j=0;j<n;j++){ const v = g[`C-${k}-${j}`]; if(v === 2) cMarks.push([k,j,true]); else if(v === 1 || v === 4) cMarks.push([k,j,false]); }
+  const alive = [];
+  for(let idx=0; idx<total; idx++){
+    const q = (idx / n) | 0, W = P[(q / np) | 0], L = P[q % np];
+    let ok = true;
+    for(let s=0;s<n && ok;s++) ok = (pW[s]>>W[s] & 1) && (pL[s]>>L[s] & 1);
+    if(ok && cMarks.length){ const IW = inv(W); ok = cMarks.every(([k,j,yes]) => (L[IW[j]] === k) === yes); }
+    if(ok) alive.push(idx);
+  }
+  const project = keep => { const W = Array(n).fill(0), L = Array(n).fill(0); let M = 0;
+    for(const idx of alive){ if(keep && !keep(idx)) continue; const m = idx % n, q = (idx / n) | 0, w = P[(q / np) | 0], l = P[q % np]; M |= 1<<m; for(let s=0;s<n;s++){ W[s] |= 1<<w[s]; L[s] |= 1<<l[s]; } }
+    return {W, L, M}; };
+  const sizeWL = (W, L) => W.reduce((t,x)=>t+bits(x),0) + L.reduce((t,x)=>t+bits(x),0);
+  const sus = s => c.sus[s].curto;
+  // The most direct consequence first: of everything ruled out, the fact whose words (person, weapon, place,
+  // or the weapon that person is known to hold) appear in the clue. Then the certainty it leads to, preferring the same person.
+  const change = (fW, fL, tW, tL, fM, tM, texts) => {
+    const T = (texts || []).join(' ').toLowerCase();
+    const has = w => !!w && T.includes(w.toLowerCase());
+    const elims = [], certs = [];
+    for(let s=0;s<n;s++){
+      const held = bits(fW[s]) === 1 ? c.arm[low(fW[s])].base : null, place = bits(fL[s]) === 1 ? c.loc[low(fL[s])].nome.replace(/^(o|a|os|as) /, '') : null;
+      if(bits(fW[s]) > 1 && bits(tW[s]) === 1){ const x = low(tW[s]); certs.push({s, text:`${sus(s)} tinha ${c.arm[x].curtoArt}`, key:`A-${s}-${x}`}); }
+      if(bits(fL[s]) > 1 && bits(tL[s]) === 1){ const x = low(tL[s]); certs.push({s, text:`${sus(s)} esteve ${c.loc[x].em}`, key:`B-${s}-${x}`}); }
+      for(let x=0;x<n;x++){
+        if(bits(fW[s]) > 1 && (fW[s] & ~tW[s]) >> x & 1) elims.push({s, score: has(sus(s)) + has(c.arm[x].base) + has(place), text:`${sus(s)} não tinha ${c.arm[x].curtoArt}`, key:`A-${s}-${x}`});
+        if(bits(fL[s]) > 1 && (fL[s] & ~tL[s]) >> x & 1){ const noun = c.loc[x].nome.replace(/^(o|a|os|as) /, ''); elims.push({s, score: has(sus(s)) + has(noun) + has(held), text:`${sus(s)} não esteve ${c.loc[x].em}`, key:`B-${s}-${x}`}); }
+      }
+    }
+    if(!elims.length && !certs.length){
+      if(fM !== undefined && bits(fM) > 1 && bits(tM) === 1){ const m = low(tM); return {fact:`o culpado é ${sus(m)}`, who:m}; }
+      return null;
+    }
+    const elim = elims.reduce((b, e) => (!b || e.score > b.score) ? e : b, null);
+    const cert = elim ? (certs.find(k => k.s === elim.s) || certs[0]) : certs[0];
+    const first = elim || cert;
+    return {fact: first.text, then: elim && cert ? cert.text : null, key: (elim && cert && cert.s === elim.s ? cert : first).key, who: first.s};
+  };
+  const free = project(null);
+  const byRules = change(pW, pL, free.W, free.L);
+  if(byRules) return {kind:'grid', ...byRules};
+  const wlDone = free.W.every(x => bits(x) === 1) && free.L.every(x => bits(x) === 1);
+  const combos = k => { const out = []; const rec = (st0, acc) => { if(acc.length === k){ out.push(acc.slice()); return; } for(let x = st0; x < clues.length; x++){ acc.push(x); rec(x+1, acc); acc.pop(); } }; rec(0, []); return out; };
+  let best = null;
+  for(let k = 1; k <= 3 && !best; k++){
+    for(const set of combos(k)){
+      const pr = project(idx => set.every(ci => masks[ci][idx]));
+      const gain = wlDone ? bits(free.M) - bits(pr.M) : sizeWL(free.W, free.L) - sizeWL(pr.W, pr.L);
+      if(gain > 0 && (!best || gain > best.gain)) best = {pr, gain, set};
+    }
+  }
+  if(!best) return null;
+  const f = change(free.W, free.L, best.pr.W, best.pr.L, free.M, best.pr.M, best.set.map(ci => clues[ci].text));
+  return {kind: wlDone ? 'culprit' : 'clue', labels: [...new Set(best.set.map(ci => clues[ci].label))], ...(f || {fact:''})};
+}
+let hintState = null;
 function hint(){
-  const c = curCase(), st = curSt(), n = c.n, key = 'g' + curSpec().id;
+  const c = curCase(), st = curSt(), n = c.n, spec = curSpec(), key = 'g' + spec.id;
   const keys = [];
   for(let x=0;x<n;x++) for(let y=0;y<n;y++){ keys.push(`A-${x}-${y}`, `B-${x}-${y}`, `C-${x}-${y}`); }
   const wrong = keys.filter(k => { const v = st.grid[k]; return (v===2 && !truth(c,k)) || ((v===1 || v===4) && truth(c,k)); });
-  remember(); st.hints++; saveCtx(cur.ctx);
   if(wrong.length){
-    refreshGrid();
+    st.hints++; saveCtx(cur.ctx); hintState = null; refreshGrid();
     wrong.forEach(k => { const el = document.querySelector(`[data-k="${k}"]`); if(el) el.classList.add('wrong'); });
     setMsg('gridMsg', key, wrong.length === 1
       ? tr('Há uma marca que não bate certo com as pistas. Está a rosa.', 'Há uma marca que não bate com as pistas. Está em rosa.')
       : tr(`Há ${wrong.length} marcas que não batem certo com as pistas. Estão a rosa.`, `Há ${wrong.length} marcas que não batem com as pistas. Estão em rosa.`), true);
     return;
   }
-  const open = keys.filter(k => k[0] !== 'C' && truth(c,k) && st.grid[k] !== 2);
-  if(!open.length){ setMsg('gridMsg', key, tr('A grelha está certa e completa. Já podes acusar.', 'A grade está certa e completa. Já pode acusar.')); st.hints--; saveCtx(cur.ctx); return; }
-  const k = open[Math.floor(Math.random()*open.length)];
-  markYes(c, st, k); st.hinted = [...(st.hinted||[]), k]; saveCtx(cur.ctx); refreshGrid();
-  setMsg('gridMsg', key, tr('Marquei uma certeza a amarelo. Tenta perceber que pistas levam a ela.', 'Marquei uma certeza em amarelo. Tente entender que pistas levam a ela.'));
+  const sig = spec.id + JSON.stringify(st.grid);
+  if(!hintState || hintState.sig !== sig) hintState = {sig, level:0, step: nextStep(spec, st)};
+  const step = hintState.step;
+  if(!step){ setMsg('gridMsg', key, tr('A grelha está certa e completa. Já podes acusar.', 'A grade está certa e completa. Já pode acusar.')); return; }
+  hintState.level++; st.hints++; saveCtx(cur.ctx);
+  const mid = l => l.startsWith('Pista') ? l.replace('Pista', 'a pista') : (l.startsWith('Relatório') ? 'o relatório da polícia' : 'o ' + l.charAt(0).toLowerCase() + l.slice(1));
+  const joinE = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  const list = step.labels ? joinE(step.labels.map(mid)) : '';
+  const more = tr(' Se precisares de mais, toca outra vez em «Pedir ajuda».', ' Se precisar de mais, toque de novo em «Pedir ajuda».');
+  const point = () => { if(!step.key) return; const el = document.querySelector(`[data-k="${step.key}"]`); if(el){ el.classList.add('point'); el.scrollIntoView({block:'nearest'}); } };
+  if(hintState.level === 1){
+    const who = step.who !== undefined ? c.sus[step.who].curto : '';
+    const text = step.kind === 'grid'
+      ? tr(`Não precisas de pistas novas. Olha para o que já marcaste à volta de ${who}: cada pessoa só tem uma arma e um local, e nada se repete.`, `Você não precisa de pistas novas. Olhe o que já marcou em volta de ${who}: cada pessoa só tem uma arma e um local, e nada se repete.`)
+      : step.kind === 'culprit'
+        ? tr(`A grelha está certa. Agora olha para ${list} para chegares ao culpado.`, `A grade está certa. Agora olhe para ${list} para chegar ao culpado.`)
+        : tr(`Olha para ${list}: com o que já marcaste, dá para descobrir algo novo.`, `Olhe para ${list}: com o que você já marcou, dá para descobrir algo novo.`);
+    setMsg('gridMsg', key, text + more);
+    return;
+  }
+  if(hintState.level === 2){
+    const one = !step.labels || step.labels.length === 1;
+    const text = step.kind === 'grid'
+      ? tr(`Com o que já marcaste, dá para concluir que ${step.fact}`, `Com o que você já marcou, dá para concluir que ${step.fact}`) + (step.then ? `; daí, ${step.then}.` : '.')
+      : `${cap(list)} ${one ? 'mostra' : 'mostram'} que ${step.fact}` + (step.then ? `; daí, ${step.then}.` : '.');
+    setMsg('gridMsg', key, text + (step.key ? tr(' Assinalei essa casa a amarelo. Se ainda não vês porquê, toca outra vez e eu marco-a.', ' Assinalei essa casa em amarelo. Se ainda não enxergar o porquê, toque de novo e eu marco.') : ''));
+    point();
+    return;
+  }
+  // third step: mark it on the grid
+  remember();
+  if(step.key){
+    if(truth(c, step.key)){ markYes(c, st, step.key); st.hinted = [...(st.hinted || []), step.key]; }
+    else { st.grid[step.key] = 1; syncAutoCrosses(c, st); }
+    saveCtx(cur.ctx); refreshGrid(); point();
+    setMsg('gridMsg', key, tr(`Marquei na grelha: ${step.then || step.fact}.`, `Marquei na grade: ${step.then || step.fact}.`));
+  } else {
+    setMsg('gridMsg', key, tr(`${cap(step.fact)}. Já podes acusar.`, `${cap(step.fact)}. Já pode acusar.`));
+  }
+  hintState = null;
 }
+
 let clearArmed = null;
 function clearGrid(btn){
   if(!clearArmed){
