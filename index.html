@@ -1,0 +1,1909 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22408F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Sem Álibi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600;700&family=Shrikhand&display=swap">
+<style>
+/* Layout: a two-colour risograph mystery zine. Covers on the home screen, a case file inside, one narrow column. */
+:root{
+  --paper:#F1F2EC;      /* zine paper */
+  --sheet:#FCFCF8;      /* inner pages */
+  --ink:#1B1F3A;        /* body text */
+  --blue:#2450C8;       /* riso blue: marks, headings */
+  --pink:#E3407F;       /* riso pink: accents, stamps, confirmed marks */
+  --yellow:#FFCB2E;     /* highlighter: hints */
+  --teal:#12857D;
+  --mute:#64688A;
+  --rule:#D8DACD;
+  --dot:rgba(36,80,200,.16);
+  --cover-a:#2450C8; --cover-b:#D63A78; --cover-c:#1B1F3A; --on-cover:#FFFFFF; --cover-dot:rgba(255,255,255,.18); --tag-ink:#1B1F3A; --on-pink:#FFFFFF;
+  --tint-a:#DCE4FF; --tint-b:#FFDCEA; --tint-c:#FFF0C0; --tint-d:#D2EFEA;
+  --hl:#FFE68A;
+  --f-display:"Shrikhand", "Georgia", serif;
+  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-type:"Courier Prime", "Courier New", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11132A; --sheet:#1A1D3A; --ink:#ECEAF6; --blue:#8AA6FF; --pink:#FF6FA8; --yellow:#FFD75A; --teal:#46C7BA;
+    --mute:#A0A3C2; --rule:#2F3359; --dot:rgba(138,166,255,.14);
+    --cover-a:#2B4FBF; --cover-b:#B93068; --cover-c:#2A2E5C; --on-cover:#FFFFFF; --cover-dot:rgba(255,255,255,.14); --tag-ink:#1B1F3A; --on-pink:#1B1F3A;
+    --tint-a:#28336E; --tint-b:#4A2448; --tint-c:#463E1F; --tint-d:#1B4241; --hl:#5A4C14;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11132A; --sheet:#1A1D3A; --ink:#ECEAF6; --blue:#8AA6FF; --pink:#FF6FA8; --yellow:#FFD75A; --teal:#46C7BA;
+  --mute:#A0A3C2; --rule:#2F3359; --dot:rgba(138,166,255,.14);
+  --cover-a:#2B4FBF; --cover-b:#B93068; --cover-c:#2A2E5C; --on-cover:#FFFFFF; --cover-dot:rgba(255,255,255,.14); --tag-ink:#1B1F3A; --on-pink:#1B1F3A;
+  --tint-a:#28336E; --tint-b:#4A2448; --tint-c:#463E1F; --tint-d:#1B4241; --hl:#5A4C14;
+  color-scheme:dark;
+}
+/* Night mode: warm, low-blue palette chosen in the game's settings (kept apart from the viewer's own theme switch). */
+:root[data-modo="noite"]{
+  --paper:#1A1410; --sheet:#241B15; --ink:#F0DEC6; --blue:#E3A65A; --pink:#E07F62; --yellow:#E9C46A; --teal:#9DBF8E;
+  --mute:#B39A80; --rule:#3B2E24; --dot:rgba(227,166,90,.10);
+  --cover-a:#6E431F; --cover-b:#7C3427; --cover-c:#3A2B21; --on-cover:#FBEBD6; --cover-dot:rgba(255,230,200,.10); --tag-ink:#241B15; --on-pink:#1A1410;
+  --tint-a:#3A2D22; --tint-b:#432A24; --tint-c:#463A20; --tint-d:#2F3324; --hl:#5A4418;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(var(--dot) 1px, transparent 1.3px);background-size:7px 7px}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.type{font-family:var(--f-type)}
+.small{font-size:13.5px;color:var(--mute)}
+.wrap{max-width:660px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:18px 56px;display:flex;flex-direction:column;gap:20px}
+
+/* ---------- home ---------- */
+.mast{display:flex;flex-direction:column;gap:4px;padding-top:6px;position:relative}
+.kicker{margin:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--f-type);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.logo{margin:10px 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp(58px,18vw,92px);line-height:.95;color:var(--blue);text-shadow:4px 4px 0 var(--pink);letter-spacing:.01em;transform:rotate(-3deg);transform-origin:left bottom;width:max-content;max-width:100%}
+.tagline{margin:14px 0 0;max-width:34ch;font-size:17px}
+.tagline b{background:linear-gradient(transparent 55%, var(--hl) 55%);font-weight:600}
+.breathe-link{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:7px 14px 7px 10px;color:var(--ink);cursor:pointer;font-size:14.5px;font-weight:600;box-shadow:3px 3px 0 var(--blue)}
+.breathe-link:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--blue)}
+.breathe-link .dot{width:14px;height:14px;border-radius:50%;background:var(--tint-a);border:2px solid var(--blue)}
+
+.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.cover{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-decoration:none;color:var(--on-cover);border:2px solid var(--ink);border-radius:6px;padding:16px 18px 18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;transition:transform .15s, box-shadow .15s;
+  background-image:radial-gradient(var(--cover-dot) 1.2px, transparent 1.6px);background-size:8px 8px}
+.cover:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 var(--ink)}
+.cover:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.cover.c0{background-color:var(--cover-a)} .cover.c1{background-color:var(--cover-b)} .cover.c2{background-color:var(--cover-c)}
+.cover .no{font-family:var(--f-type);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.cover .ttl{grid-column:1 / -1;font-family:var(--f-display);font-size:clamp(25px,7vw,32px);line-height:1.1;margin:2px 0 4px;text-wrap:balance;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.cover .meta{grid-column:1 / -1;font-size:14.5px;opacity:.92}
+.cover .lvl{display:inline-flex;gap:2px;align-items:center}
+.cover .lvl svg{width:18px;height:18px}
+.cover .tag{justify-self:end;align-self:start;font-family:var(--f-type);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--on-cover);color:var(--tag-ink);padding:3px 8px;border-radius:3px;transform:rotate(3deg)}
+.cover .closed{position:absolute;right:12px;top:14px}
+.done{margin:0;padding:16px 18px;background:var(--sheet);border:2px dashed var(--pink);border-radius:6px;font-size:17px}
+.done strong{font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--pink);display:block;margin-bottom:2px}
+.foot{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--ink);padding-top:16px;margin-top:8px}
+.foot p{margin:0}
+.toggle{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.toggle input{margin-top:3px;accent-color:var(--pink);width:18px;height:18px;flex:none}
+
+.stamp{display:inline-block;font-family:var(--f-type);font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--pink);border:3px double var(--pink);border-radius:4px;padding:3px 10px;transform:rotate(-8deg);font-size:13px;white-space:nowrap;background:color-mix(in srgb, var(--sheet) 85%, transparent)}
+.stamp.big{font-size:22px;padding:6px 16px;border-width:4px}
+
+/* ---------- case ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back{text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:5px 14px;box-shadow:2px 2px 0 var(--ink)}
+.topbar .no{font-family:var(--f-type);font-weight:700;font-size:13px;color:var(--blue);letter-spacing:.06em}
+.hero{position:relative;color:var(--on-cover);border:2px solid var(--ink);border-radius:6px;padding:20px 18px;box-shadow:5px 5px 0 var(--ink);background-image:radial-gradient(var(--cover-dot) 1.2px, transparent 1.6px);background-size:8px 8px;display:flex;flex-direction:column;gap:10px}
+.hero.c0{background-color:var(--cover-a)} .hero.c1{background-color:var(--cover-b)} .hero.c2{background-color:var(--cover-c)}
+.hero h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(30px,9vw,42px);line-height:1.08;text-wrap:balance;text-shadow:3px 3px 0 rgba(0,0,0,.28)}
+.hero .no{font-family:var(--f-type);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero p{margin:0;max-width:60ch}
+.sheet{background:var(--sheet);border:2px solid var(--ink);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:3px 3px 0 var(--rule)}
+.sheet p{margin:0}
+.lbl{margin:0;display:inline-block;align-self:flex-start;font-family:var(--f-type);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--sheet);background:var(--blue);padding:3px 9px 2px;border-radius:3px;transform:rotate(-1.5deg)}
+.lbl.pink{background:var(--pink)}
+.memo{display:flex;flex-direction:column;gap:8px;background:var(--sheet);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:12px 14px 13px;transform:rotate(-.6deg);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.memo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-family:var(--f-type);font-size:15.5px;line-height:1.4}
+.memo li{padding-left:18px;position:relative}
+.memo li::before{content:"▸";position:absolute;left:0;color:var(--pink)}
+
+.dossier summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dossier summary::-webkit-details-marker{display:none}
+.dossier summary .tgl{font-family:var(--f-type);font-weight:700;font-size:13px;color:var(--blue)}
+.dossier summary .tgl::before{content:"+ abrir"}
+.dossier[open] summary .tgl::before{content:"− fechar"}
+.dossier[open] summary{margin-bottom:6px}
+.sub{margin:6px 0 2px;font-family:var(--f-type);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.suspects{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.suspect{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px;border:1.5px solid var(--rule);border-radius:6px;min-width:0}
+.suspect .nm{font-weight:700;font-size:15.5px;line-height:1.25}
+.suspect .ds{font-size:13.5px;color:var(--mute);line-height:1.35;margin-top:2px}
+.traits{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.trait{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-type);font-size:12.5px;line-height:1;padding:4px 6px;border-radius:3px;background:var(--paper);border:1px solid var(--rule)}
+.trait i{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35)}
+.pt{display:block;border-radius:50%;overflow:hidden;border:2px solid var(--ink);flex:none}
+.pt svg{display:block;width:100%;height:100%}
+.things{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.thing{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:8px;border:1.5px solid var(--rule);border-radius:6px;min-width:0}
+.thing .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--tint-c);border:2px solid var(--ink)}
+.thing.loc .ic{background:var(--tint-d)}
+.thing .nm{font-weight:600;font-size:14.5px;line-height:1.25}
+.thing .tr{font-family:var(--f-type);font-size:12.5px;color:var(--mute);line-height:1.3}
+
+.clues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.clue{display:grid;grid-template-columns:30px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;padding:8px 4px;border-radius:4px;cursor:pointer;font-size:16.5px;line-height:1.45;align-items:start}
+.clue:hover{background:color-mix(in srgb, var(--hl) 35%, transparent)}
+.clue .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:var(--sheet);font-family:var(--f-type);font-weight:700;font-size:13px;margin-top:1px}
+.clue.struck .tx{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px;color:var(--mute)}
+.clue.struck .no{background:var(--rule);color:var(--mute)}
+.help{font-size:13.5px;color:var(--mute)}
+
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.legend span{white-space:nowrap}
+.grid-scroll{overflow-x:auto;padding:2px 0 4px;margin-inline:-12px}
+table.grid{border-collapse:collapse;margin:0 auto}
+.grid th{font-weight:400;padding:0}
+.grid th.colh{height:36px;width:var(--cs);font-size:19px;vertical-align:bottom;padding-bottom:4px}
+.grid th.rowh{font-size:13px;font-weight:700;text-align:right;padding:0 6px 0 0;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.grid th.rowh.ic{font-size:18px}
+.grid td{padding:0;border:1px solid var(--rule);width:var(--cs);height:var(--cs)}
+.grid td.bl{border-left:2.5px solid var(--ink)}
+.grid tr.bt td{border-top:2.5px solid var(--ink)}
+.grid td.br{border-right:2.5px solid var(--ink)}
+.grid tr.bb td{border-bottom:2.5px solid var(--ink)}
+.grid td.void{border:0}
+.cell{display:grid;place-items:center;width:100%;height:100%;min-width:var(--cs);min-height:var(--cs);background:var(--sheet);border:0;padding:0;cursor:pointer;line-height:1}
+.cell.v1{color:var(--blue);font-family:var(--f-type);font-weight:700;font-size:18px}
+.cell.v2::after{content:"";width:58%;height:58%;border-radius:50%;background:var(--pink);box-shadow:1.5px 1.5px 0 var(--blue)}
+.cell.hinted{background:var(--hl)}
+.cell.wrong{background:color-mix(in srgb, var(--pink) 30%, var(--sheet))}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-size:15px;color:var(--blue);min-height:1.4em;font-weight:500}
+.msg.err{color:var(--pink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pink);color:var(--on-pink);border:2px solid var(--ink);border-radius:6px;padding:10px 18px;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--sheet);color:var(--ink)}
+
+.acc-group{display:flex;flex-direction:column;gap:6px}
+.acc-group .q{font-family:var(--f-display);font-size:20px;color:var(--blue);line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font-size:14.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chip.plain{padding:6px 12px}
+.chip .pt{width:28px;height:28px;border-width:1.5px}
+.chip .em{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--paper);font-size:16px}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:2px 2px 0 var(--pink)}
+
+.verdict{align-items:center;text-align:center}
+.verdict .culprit{position:relative;width:132px;height:132px;margin-top:6px}
+.verdict .culprit .pt{width:132px;height:132px;border-width:3px}
+.verdict .culprit .stamp{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(-8deg)}
+.verdict .vmain{font-family:var(--f-display);font-size:clamp(22px,6.2vw,28px);line-height:1.2;color:var(--blue);text-wrap:balance;margin-top:10px}
+.verdict .quip{font-style:italic;color:var(--mute)}
+.verdict .tools{justify-content:center}
+
+textarea{width:100%;min-height:120px;resize:vertical;color:var(--ink);border:1.5px solid var(--rule);border-radius:4px;padding:8px 12px;font-family:var(--f-type);font-size:15px;line-height:28px;
+  background-color:var(--paper);background-image:linear-gradient(transparent 27px, var(--rule) 27px);background-size:100% 28px;background-attachment:local}
+.loading{padding:60px 0;text-align:center;color:var(--blue);font-family:var(--f-display);font-size:24px}
+
+/* ---------- breathing ---------- */
+.breathe{position:fixed;inset:0;z-index:20;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px, env(safe-area-inset-left,0px))}
+.b-circle{width:190px;height:190px;border-radius:50%;border:3px solid var(--ink);background:var(--tint-a);box-shadow:6px 6px 0 var(--pink);transform:scale(.55);transition:transform 4s ease-in-out}
+.b-circle.in{transform:scale(1);transition-duration:4s}
+.b-circle.out{transform:scale(.55);transition-duration:6s}
+.b-text{margin:0;font-family:var(--f-display);font-size:34px;color:var(--blue)}
+.b-count{margin:0;font-family:var(--f-type);font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion: reduce){
+  .b-circle,.b-circle.in,.b-circle.out{transition:none;transform:scale(.8)}
+  .cover,.cover:hover,.cover:active{transition:none;transform:none}
+}
+@media (min-width:720px){ .sheet{padding:22px 24px} .hero{padding:26px 26px} }
+
+/* ---------- school, testimonies, reflection ---------- */
+.tech-today{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:6px;padding:12px 16px;box-shadow:3px 3px 0 var(--pink)}
+.tech-today .type{font-family:var(--f-type);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.tech-today b{font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--blue);line-height:1.2}
+.tech-today .go{font-size:14px;color:var(--mute)}
+.tech{display:inline-block;margin-left:6px;font-family:var(--f-type);font-size:11.5px;font-weight:700;color:var(--pink);border:1.5px solid var(--pink);border-radius:3px;padding:0 5px;vertical-align:2px;white-space:nowrap;text-decoration:none}
+.testis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.testi{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center}
+.testi .who{font-weight:700;font-size:14px}
+.testi q{display:block;font-family:var(--f-type);font-size:15.5px;line-height:1.4;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px 10px 10px 2px;padding:7px 10px;quotes:"«" "»"}
+.say{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;background:var(--on-cover);color:var(--tag-ink);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.lesson-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lesson .ex{margin:0;padding:10px 14px 10px 30px;background:var(--paper);border-radius:4px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.lesson.new{border-color:var(--pink);box-shadow:4px 4px 0 var(--pink)}
+.q2{font-family:var(--f-display);font-size:20px;color:var(--blue);line-height:1.25}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.steps li.mine{background:var(--hl);border-radius:3px}
+#shareBox{min-height:96px}
+html.big .wrap{zoom:1.15}
+
+/* ---------- paper version ---------- */
+#printArea{display:none}
+@media print{
+  @page{margin:12mm}
+  :root, :root[data-modo], :root[data-theme]{--paper:#fff;--sheet:#fff;--ink:#111;--blue:#1B3FA0;--pink:#B42F66;--rule:#bbb;--mute:#555;--tint-a:#E8EDFF;--tint-b:#FFE8F0;--tint-c:#FFF5D6;--tint-d:#E3F5F2;color-scheme:light}
+  html,body{background:#fff !important;background-image:none !important;color:#111}
+  #app,#breathe{display:none !important}
+  #printArea{display:block}
+  .pcase{break-after:page;font-size:11pt;line-height:1.4}
+  .pcase:last-child{break-after:auto}
+  .pcase h2{font-family:var(--f-display);font-weight:400;font-size:22pt;margin:2pt 0 6pt;color:var(--blue)}
+  .pcase h3{font-family:var(--f-type);font-size:9.5pt;text-transform:uppercase;letter-spacing:.08em;margin:9pt 0 3pt}
+  .pcase .pk{font-family:var(--f-type);font-size:9pt;margin:0}
+  .pcase p{margin:0}
+  .pcase ul,.pcase ol{margin:0;padding-left:16pt}
+  .psus{list-style:none;padding:0 !important;display:grid;grid-template-columns:1fr 1fr;gap:5pt 12pt}
+  .psus li{display:flex;gap:7pt;align-items:center;break-inside:avoid}
+  .psus .tr{font-family:var(--f-type);font-size:8.5pt}
+  .pcols{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
+  .pgrid{margin:8pt 0;break-inside:avoid}
+  .pgrid table.grid{--cs:27px;margin:0}
+  .pgrid .cell{background:#fff}
+  .pans{font-family:var(--f-type);margin-top:8pt !important}
+  .psol{transform:rotate(180deg);font-size:8pt;color:#666;margin-top:14pt !important;text-align:right}
+}
+
+/* ---------- archive, diary, challenge, settings ---------- */
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none;background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:5px 12px}
+.links a:hover{box-shadow:2px 2px 0 var(--blue)}
+.archive{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.archive a{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d s" "t s";gap:0 10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:6px;padding:10px 14px}
+.archive a:hover{box-shadow:3px 3px 0 var(--blue)}
+.archive .d{grid-area:d;font-weight:700}
+.archive .t{grid-area:t;font-family:var(--f-type);font-size:12.5px;color:var(--mute)}
+.archive .s{grid-area:s;font-family:var(--f-type);font-weight:700;color:var(--blue)}
+.cal-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn.sm{padding:4px 14px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.cal-w,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-w span{text-align:center;font-family:var(--f-type);font-size:12px;color:var(--mute)}
+.cal-d{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1.5px solid var(--rule);border-radius:6px;text-decoration:none;color:var(--ink);background:var(--sheet);min-width:0}
+a.cal-d:hover{border-color:var(--blue)}
+.cal-d.today{border:2px solid var(--pink)}
+.cal-d.fut{opacity:.35}
+.cal-n{font-size:13px;font-weight:600;line-height:1}
+.cal-dots{display:flex;gap:2px}
+.cal-dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--rule)}
+.cal-dots i.on{background:var(--pink);border-color:var(--pink)}
+.mastery{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mastery li{display:grid;grid-template-columns:minmax(0,1fr) 84px 4.8rem;gap:10px;align-items:center;font-size:15px}
+.mastery .bar{height:8px;border-radius:4px;background:var(--paper);border:1px solid var(--rule);overflow:hidden}
+.mastery .bar i{display:block;height:100%;background:var(--blue)}
+.mastery .type{font-size:13px;color:var(--mute);text-align:right}
+.inp{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--rule);border-radius:4px;padding:8px 10px}
+textarea.inp{min-height:84px;font-family:var(--f-type);font-size:13px;line-height:1.5;background-image:none;word-break:break-all}
+select.inp{appearance:auto}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .inp{flex:1 1 150px;width:auto;min-width:0}
+.seg{display:flex;gap:4px}
+.x{background:none;border:0;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.logo.small-logo{font-size:clamp(34px,10vw,52px);transform:none}
+.toggle .small{display:inline-block;margin-top:2px}
+</style>
+
+<div id="printArea" aria-hidden="true"></div>
+<div id="app"><p class="loading">A abrir o gabinete…</p></div>
+
+<div id="breathe" class="breathe" hidden role="dialog" aria-modal="true" aria-label="Respiração guiada">
+  <div class="b-circle" id="bCircle"></div>
+  <p class="b-text" id="bText">Inspira</p>
+  <p class="b-count" id="bCount"></p>
+  <button class="btn ghost" id="bSkip" type="button">Terminar</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= storage (works without it) ================= */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ================= seeded randomness ================= */
+function seedFrom(str){ let h = 2166136261 >>> 0; for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function rngFrom(str){ let a = seedFrom(str); return function(){ a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const shuffle = (r, arr) => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const pick = (r, arr) => arr[Math.floor(r()*arr.length)];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const range = n => [...Array(n).keys()];
+const inv = p => { const r = new Array(p.length); p.forEach((v,i)=> r[v]=i); return r; };
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const $ = id => document.getElementById(id);
+
+/* ================= settings and language ================= */
+const settings = Object.assign({auto:true, big:false, noite:false, adapt:false, hora:'21:00',
+  lang: /^pt-br/i.test(navigator.language || '') ? 'br' : 'pt'}, store.get('semalibi:v1:settings', {}));
+const saveSettings = () => store.set('semalibi:v1:settings', settings);
+const BR = settings.lang === 'br';
+const tr = (pt, br) => BR ? br : pt;
+
+// Brazilian vocabulary for the generated world. Applied to everything shown, longest phrases first.
+const BR_SUBS = [
+  ['na noite do nevoeiro cerrado','na noite da neblina fechada'], ['a noite do nevoeiro','a noite da neblina'], ['o nevoeiro ao largo','a neblina em alto-mar'],
+  ['quando o nevoeiro apanhou o navio ao largo','quando a neblina pegou o navio em alto-mar'], ['de nevoeiro','de neblina'],
+  ['paragem','parada'], ['tejadilho','teto do vagão'], ['tira fotografias a todas','tira fotos de todas'],
+  ['bilhetes usados','passagens usadas'], ['queixa-se dos outros','reclama dos outros'], ['ri-se sempre no momento errado','sempre ri na hora errada'],
+  ['lê a sina nas borras do café','lê a sorte na borra do café'], ['ementa','cardápio'], ['a matrícula','a placa'], ['desporto','esporte'],
+  ['contabilista','contador(a)'], ['reformado','aposentado'], ['reformada','aposentada'], ['à quinta-feira','na quinta-feira'], ['toda a gente','todo mundo'],
+  ['na carruagem-restaurante','no vagão-restaurante'], ['a carruagem-restaurante','o vagão-restaurante'], ['da carruagem-restaurante','do vagão-restaurante'],
+  ['entre carruagens','entre vagões'], ['comboios','trens'], ['comboio','trem'],
+  ['receção','recepção'], ['rececionista','recepcionista'], ['pequeno-almoço','café da manhã'], ['cêntimos','centavos'], ['bilheteira','bilheteria'],
+  ['na roulotte','no trailer'], ['a roulotte','o trailer'], ['das roulottes','dos trailers'], ['três roulottes','três trailers'], ['roulotte','trailer'],
+  ['na banca das pipocas','no carrinho de pipoca'], ['a banca das pipocas','o carrinho de pipoca'], ['da banca','do carrinho'], ['pipocas','pipoca'],
+  ['na tasca','no boteco'], ['a tasca','o boteco'], ['tasca','boteco'],
+  ['das farturas','de churros'], ['farturas','churros'], ['farturista','vendedor(a) de churros'],
+  ['na casa do povo','no salão comunitário'], ['a casa do povo','o salão comunitário'], ['casa do povo','salão comunitário'],
+  ['na cave dos queijos','no porão dos queijos'], ['a cave dos queijos','o porão dos queijos'], ['cave','porão'],
+  ['cafetaria','cafeteria'], ['miradouro','mirante'], ['esplanada','calçada'], ['bilhar','sinuca'], ['concertina','sanfona'], ['sueca','truco'],
+  ['ginja','jabuticaba'], ['um galão bem quente','um café com leite bem quente'], ['às riscas','listrado'], ['às bolinhas','de bolinhas'],
+  ['rebuçados de mentol','balas de menta'], ['ferrinhos','triângulo'], ['a caneta','de caneta'], ['fotografias','fotos'],
+  ['telemóvel','celular'], ['ecrã','tela'], ['astrónomo','astrônomo'], ['astrónoma','astrônoma'],
+  ['presidente da junta','presidente da associação de moradores'], ['no bengaleiro','na chapelaria'], ['estendal','varal'],
+  ['abre-cartas','abridor de cartas'], ['estância de neve','estação de esqui'], ['festa da aldeia','festa do interior'], ['festa de aldeia','festa do interior'], ['aldeia','vila'],
+  ['revisor','cobrador'], ['revisora','cobradora'], ['empregado de mesa','garçom'], ['empregada de mesa','garçonete'],
+  ['encenador','diretor de cena'], ['encenadora','diretora de cena'], ['dentro de portas','em local fechado'],
+  ['num sítio diferente','em um lugar diferente'], ['sítios','lugares'], ['sítio','lugar'],
+  ['contacto','contato'], ['facto','fato'], ['autocarro','ônibus'], ['cronómetro','cronômetro']
+];
+const reEsc = x => x.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+const BR_RE = (() => {
+  const list = [], seen = new Set();
+  const push = (a, b) => { if(seen.has(a)) return; seen.add(a); list.push([new RegExp(`(?<![\\p{L}])${reEsc(a)}(?![\\p{L}])`, 'gu'), b]); };
+  BR_SUBS.forEach(([a, b]) => { push(a, b); push(cap(a), cap(b)); });
+  return list;
+})();
+const brify = s => { if(!BR || !s) return s; for(const [re, b] of BR_RE) s = s.replace(re, b); return s; };
+
+/* ================= dates ================= */
+const pad = n => String(n).padStart(2,'0');
+const toKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return toKey(d); };
+const REAL_TODAY = toKey(new Date());
+const TODAY = (() => { try{ const q = new URLSearchParams(location.search).get('dia'); if(q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q; }catch(e){} return REAL_TODAY; })();
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESES_C = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const dateLabel = k => { const d = fromKey(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const shortLabel = k => { const d = fromKey(k); return `${d.getDate()} ${MESES_C[d.getMonth()]}`; };
+const weekdayOf = k => fromKey(k).getDay();
+const ARCHIVE_DAYS = 30;
+const validPast = k => k < TODAY && k >= addDays(TODAY, -ARCHIVE_DAYS);
+
+/* ================= detective school: one technique per weekday ================= */
+const TECNICAS = {
+  eliminacao:{nome:'Eliminação', curto:'eliminação',
+    resumo:tr('Cada suspeito tinha exatamente uma arma e esteve num único local, e nada se repete. Quando algo é impossível, risca-o com ×. Quando numa linha ou coluna só sobra uma hipótese, é essa: marca a bola.',
+              'Cada suspeito tinha exatamente uma arma e esteve em um único local, e nada se repete. Quando algo é impossível, risque com ×. Quando numa linha ou coluna só sobra uma hipótese, é essa: marque a bola.'),
+    exemplo:['Pista: «O Rufino não tinha a corda.»','Pista: «A Leonor não tinha a corda.»',
+      tr('Se só há três suspeitos e dois não tinham a corda, a corda era do terceiro. Marca a bola e risca o resto da linha e da coluna.','Se só há três suspeitos e dois não tinham a corda, a corda era do terceiro. Marque a bola e risque o resto da linha e da coluna.')]},
+  condicional:{nome:'Se… então', curto:'se… então',
+    resumo:tr('Uma pista «se A, então B» só proíbe uma situação: A ser verdade e B ser falso. Se descobrires que B é falso, então A também é falso. Se descobrires que A é falso, a pista deixa de dizer seja o que for.',
+              'Uma pista «se A, então B» só proíbe uma situação: A ser verdade e B ser falso. Se você descobrir que B é falso, então A também é falso. Se descobrir que A é falso, a pista deixa de dizer qualquer coisa.'),
+    exemplo:['Pista: «Se o Rufino esteve na adega, então tinha a corda.»', tr('Já sabes que o Rufino não tinha a corda.','Você já sabe que o Rufino não tinha a corda.'),
+      tr('Logo, o Rufino não esteve na adega. Risca essa casa.','Logo, o Rufino não esteve na adega. Risque essa casa.')]},
+  ouou:{nome:'Ou… ou', curto:'ou… ou',
+    resumo:tr('«Ou A, ou B, mas não as duas» quer dizer que exatamente uma é verdade: quando decides uma, a outra fica decidida. «Ou a Leonor ou o Duarte esteve no cais» quer dizer que o cais é de um dos dois, por isso risca-o para todos os outros.',
+              '«Ou A, ou B, mas não as duas» quer dizer que exatamente uma é verdade: quando você decide uma, a outra fica decidida. «Ou a Leonor ou o Duarte esteve no cais» quer dizer que o cais é de um dos dois, então risque para todos os outros.'),
+    exemplo:['Pista: «Ou a Leonor tinha o remo, ou esteve no cais, mas não as duas coisas.»', tr('Já sabes que a Leonor esteve no cais.','Você já sabe que a Leonor esteve no cais.'), 'Então a Leonor não tinha o remo.']},
+  pares:{nome:tr('Duas pessoas, uma pista','Duas pessoas, uma pista'), curto:'pares',
+    resumo:tr('Algumas pistas falam de duas pessoas ao mesmo tempo. Usa a ficha dos envolvidos: saber se um local é dentro de portas ou ao ar livre, ou se uma arma é leve ou pesada, reduz as hipóteses das duas pessoas de uma só vez.',
+              'Algumas pistas falam de duas pessoas ao mesmo tempo. Use a ficha dos envolvidos: saber se um local é fechado ou ao ar livre, ou se uma arma é leve ou pesada, reduz as hipóteses das duas pessoas de uma vez.'),
+    exemplo:['Pista: «O Duarte e a Salomé estiveram ambos ao ar livre.»','Na ficha só há dois locais ao ar livre.',
+      tr('Então esses dois locais são deles. Risca-os para todos os outros suspeitos.','Então esses dois locais são deles. Risque-os para todos os outros suspeitos.')]},
+  testemunhos:{nome:'Testemunhos', curto:'testemunhos',
+    resumo:tr('Cada suspeito diz uma frase. Os inocentes dizem sempre a verdade e o culpado mente. Procura a frase que choca com o que já sabes: quem a disse é o culpado. E quando tiveres a certeza de que alguém é inocente, a frase dessa pessoa passa a ser uma pista verdadeira.',
+              'Cada suspeito diz uma frase. Os inocentes sempre dizem a verdade e o culpado mente. Procure a frase que contradiz o que você já sabe: quem disse é o culpado. E quando tiver certeza de que alguém é inocente, a frase dessa pessoa vira uma pista verdadeira.'),
+    exemplo:['Rufino: «Estive na adega.»', tr('Pelas pistas, sabes que quem esteve na adega foi a Leonor.','Pelas pistas, você sabe que quem esteve na adega foi a Leonor.'),
+      tr('O Rufino mentiu. Só o culpado mente, por isso foi ele.','O Rufino mentiu. Só o culpado mente, então foi ele.')]}
+};
+const TEC_ORDEM = ['eliminacao','condicional','ouou','pares','testemunhos'];
+const AGENDA = {1:['eliminacao'], 2:['condicional'], 3:['ouou'], 4:['pares'], 5:['testemunhos'], 6:['condicional','ouou','pares'], 0:['condicional','ouou','pares','testemunhos']};
+const ERROS_BR = ['A Inspetora Pimenta levanta uma sobrancelha. Ainda há algo que não encaixa.','Hum. O álibi se sustenta. Revise as pistas com calma.','Quase. Uma das peças não bate com as pistas.'];
+
+/* ================= world: themes, people and objects (assembled fresh each day) ================= */
+const Wp = (art, base, ic, peso, ferida, variants) => ({art, base, ic, peso, ferida, variants});
+const P = (m, f, hat, acc) => ({m, f, hat:hat||null, acc:acc||null});
+const L = (nome, curto, em, ic, tipo) => ({nome, curto, em, ic, tipo});
+const V = (m, f) => ({m, f});
+
+const ARMAS_GERAIS = [
+  Wp('o','castiçal','🕯️','pesada','contundente',['de prata','de latão','de bronze']),
+  Wp('a','garrafa','🍷','pesada','contundente',['de vinho do Porto','de espumante','de aguardente velha']),
+  Wp('o','martelo','🔨','pesada','contundente',['de sapateiro','de carpinteiro','de leiloeiro']),
+  Wp('a','estatueta','🗿','pesada','contundente',['de mármore','de bronze','de Santo António']),
+  Wp('a','bengala','🦯','leve','contundente',['de castanho','de castão de prata','do avô']),
+  Wp('o','guarda-chuva','☂️','leve','contundente',['inglês','de cabo de osso','esquecido no bengaleiro']),
+  Wp('a','chave-inglesa','🔧','pesada','contundente',['enferrujada','do motorista','de ferro forjado']),
+  Wp('o','abre-cartas','🗡️','leve','cortante',['de marfim','de prata','com as iniciais da vítima']),
+  Wp('a','tesoura','✂️','leve','cortante',['de poda','de costura','de alfaiate']),
+  Wp('a','faca','🔪','leve','cortante',['de cozinha','de queijo','de abrir ostras']),
+  Wp('o','machado','🪓','pesada','cortante',['da lenha','de bombeiro','de cabo curto']),
+  Wp('o','frasco','🧪','leve','veneno',['de arsénico','de veneno para ratos','de estricnina']),
+  Wp('o','chá','🍵','leve','veneno',['de cicuta','de dedaleira','de folhas suspeitas']),
+  Wp('o','licor','🥃','leve','veneno',['de ginja','de amêndoa amarga','de poejo']),
+  Wp('a','seringa','💉','leve','veneno',['de vidro','do estojo médico','sem etiqueta']),
+  Wp('a','corda','🪢','leve','asfixia',['de sisal','de estendal','do sino']),
+  Wp('o','cachecol','🧣','leve','asfixia',['de seda','de lã às riscas','do clube']),
+  Wp('a','almofada','🛏️','leve','asfixia',['de penas','de veludo','bordada à mão']),
+  Wp('a','gravata','👔','leve','asfixia',['de seda','às bolinhas','do pai'])
+];
+
+const PROF_GERAIS = [
+  P('contabilista','contabilista'), P('médico de família','médica de família',null,'esteto'), P('advogado','advogada'),
+  P('fotógrafo','fotógrafa',null,'camera'), P('poeta','poetisa'), P('historiador','historiadora'), P('pianista','pianista'),
+  P('jornalista','jornalista'), P('pintor','pintora','boina'), P('fadista','fadista'), P('inventor','inventora'),
+  P('vidente','vidente','turbante'), P('colecionador de selos','colecionadora de selos'),
+  P('professor de latim','professora de latim'), P('coronel reformado','coronel reformada','quepe-azul')
+];
+
+const MANIAS = [
+  'Coleciona bilhetes usados e jura que nunca viajou sem pagar.', 'Fala com as plantas e garante que elas respondem.',
+  'Tem medo de pombos desde 1987.', 'Aponta num caderno a matrícula de todos os carros.', 'Assobia a mesma música há trinta anos.',
+  'Conta anedotas que ninguém percebe.', 'Come bacalhau ao pequeno-almoço.', 'Leva sempre guarda-chuva, mesmo em agosto.',
+  'Sabe de cor o horário de todos os comboios.', 'Corrige a gramática de toda a gente.', 'Garante que já jantou com um rei. Não diz qual.',
+  'Faz palavras cruzadas a caneta.', 'Tem um gato chamado Sargento.', 'Escreve cartas de reclamação por desporto.',
+  'Nunca se senta de costas para a porta.', 'Toca ferrinhos nas horas vagas.', 'Coleciona colheres de hotéis onde nunca dormiu.',
+  'Já perdeu três vezes a mesma mala.', 'Ri-se sempre no momento errado.', 'Guarda as rolhas de todas as garrafas que abriu.',
+  'Diz que lê a sina nas borras do café.', 'Pede sempre o prato que não está na ementa.', 'Tem opinião sobre tudo, sobretudo sobre o que não sabe.',
+  'Conta os degraus de todas as escadas.', 'Usa sempre meias de cores diferentes.', 'Nunca esquece uma cara, mas esquece todos os nomes.',
+  'Tem uma tosse muito conveniente.', 'Anda sempre com rebuçados de mentol no bolso.', 'Já escreveu três romances policiais. Nenhum foi publicado.',
+  'Desconfia de toda a gente que usa bigode.', 'Chega sempre dez minutos adiantado e queixa-se dos outros.', 'Coleciona postais de sítios onde nunca foi.',
+  'Dança o vira sempre que ouve uma concertina.', 'Diz que viu um fantasma na noite anterior.', 'Paga tudo com moedas de cinco cêntimos.',
+  'Não confia em relógios digitais.', 'Trata o guarda-chuva pelo nome.', 'Faz tricô durante as conversas importantes.',
+  'Sabe imitar a voz de qualquer pessoa.', 'Tira fotografias a todas as sobremesas.', 'Lê o jornal de ontem para ter a certeza das notícias.',
+  'Cumprimenta os cães antes das pessoas.', 'Afirma que é descendente de um navegador. Muda de navegador todas as semanas.'
+];
+
+const NOMES_M = ['Gervásio','Bartolomeu','Custódio','Damião','Eusébio','Fulgêncio','Horácio','Ilídio','Jacinto','Leopoldo','Marcelino','Olegário',
+  'Plácido','Quintino','Rufino','Salvador','Teodoro','Urbano','Valdemar','Zacarias','Afonso','Belmiro','Crispim','Duarte','Ernesto','Firmino','Gonçalo','Hilário','Justino','Lourenço'];
+const NOMES_F = ['Ermelinda','Albertina','Bernardete','Carolina','Deolinda','Esmeralda','Filomena','Gertrudes','Hermínia','Isaura','Jacinta','Leonor',
+  'Madalena','Natércia','Otília','Palmira','Quitéria','Rosalina','Salomé','Umbelina','Violeta','Zulmira','Amélia','Brígida','Celeste','Dulce','Etelvina','Felismina','Glória','Laurinda'];
+const APELIDOS = ['Coutinho','Brás','Meireles','Valadares','Tavares','Sampaio','Fontoura','Prates','Arruda','Bettencourt','Cardoso','Esteves','Ferraz',
+  'Garcês','Henriques','Lacerda','Macedo','Noronha','Ornelas','Pestana','Quaresma','Rebelo','Sequeira','Teixeira','Vieira','Xavier','Zagalo','Barreto',
+  'Calado','Domingues','Figueira','Gouveia','Leitão','Mascarenhas','Pimentel','Queirós','Saraiva','Toscano','Vasconcelos','Albuquerque'];
+
+const TEMAS = [
+  { id:'casa', nome:'Casa senhorial',
+    lugares:[
+      {em:'na Quinta da Bruma', nome:'Quinta da Bruma', ds:'uma casa de vinhas no Douro, quase sempre coberta de nevoeiro'},
+      {em:'no Solar das Andorinhas', nome:'Solar das Andorinhas', ds:'um solar de granito no Minho, com mais quartos do que habitantes'},
+      {em:'no Palacete Vasconcelos', nome:'Palacete Vasconcelos', ds:'um palacete de azulejos verdes escondido na serra'},
+      {em:'na Herdade do Moinho Velho', nome:'Herdade do Moinho Velho', ds:'uma herdade alentejana rodeada de sobreiros'},
+      {em:'na Quinta das Três Fontes', nome:'Quinta das Três Fontes', ds:'uma quinta antiga onde os relógios andam todos atrasados'}],
+    eventos:[
+      {titulo:'A leitura do testamento', frase:'durante a leitura do testamento'}, {titulo:'O jantar de aniversário', frase:'durante o jantar de aniversário'},
+      {titulo:'A noite da tempestade', frase:'na noite da tempestade'}, {titulo:'O baile de máscaras', frase:'durante o baile de máscaras'},
+      {titulo:'A última noite da vindima', frase:'na última noite da vindima'}, {titulo:'O noivado adiado', frase:'na festa de um noivado que já tinha sido adiado duas vezes'}],
+    vitimas:[V('o comendador','a comendadora'), V('o herdeiro','a herdeira'), V('o notário','a notária'), V('o dono da casa','a dona da casa')],
+    locais:[L('a biblioteca','Biblioteca','na biblioteca','📚','interior'), L('a adega','Adega','na adega','🍾','interior'),
+      L('a cozinha','Cozinha','na cozinha','🍳','interior'), L('a capela','Capela','na capela','⛪','interior'),
+      L('a torre do relógio','Torre','na torre do relógio','🕰️','interior'), L('o salão de música','Salão','no salão de música','🎻','interior'),
+      L('o sótão','Sótão','no sótão','📦','interior'), L('a estufa','Estufa','na estufa','🌿','interior'),
+      L('o jardim de buxo','Jardim','no jardim de buxo','🌳','exterior'), L('o pomar','Pomar','no pomar','🍎','exterior'),
+      L('o miradouro','Miradouro','no miradouro','🌄','exterior'), L('o poço velho','Poço','junto ao poço velho','🪣','exterior')],
+    armas:[Wp('o','atiçador','🔥','pesada','contundente',['da lareira','de ferro','de cabo dourado']), Wp('a','foice','🌾','leve','cortante',['do jardineiro','enferrujada','de cabo curto'])],
+    prof:[P('mordomo','governanta'), P('jardineiro','jardineira','palha'), P('cozinheiro','cozinheira','toque'), P('motorista','motorista','quepe-azul'),
+      P('sobrinho da vítima','sobrinha da vítima'), P('afilhado da vítima','afilhada da vítima')] },
+
+  { id:'comboio', nome:'Comboio noturno',
+    lugares:[
+      {em:'no Comboio Noturno Lisboa–Porto', nome:'Comboio Noturno Lisboa–Porto', ds:'um comboio de madeira envernizada que range a cada curva'},
+      {em:'no Rápido da Beira Alta', nome:'Rápido da Beira Alta', ds:'um comboio a vapor que sobe a serra devagar, muito devagar'},
+      {em:'no Expresso do Algarve', nome:'Expresso do Algarve', ds:'um comboio de férias cheio de malas e de segredos'}],
+    eventos:[
+      {titulo:'O último jantar a bordo', frase:'durante o último jantar a bordo'}, {titulo:'O túnel às escuras', frase:'enquanto o comboio atravessava um túnel às escuras'},
+      {titulo:'A paragem inesperada', frase:'durante uma paragem inesperada no meio da serra'}, {titulo:'A noite sem revisor', frase:'numa noite em que ninguém viu o revisor'}],
+    vitimas:[V('o empresário de conservas','a empresária de conservas'), V('o diplomata','a diplomata'), V('o inspetor das linhas','a inspetora das linhas'), V('o milionário reformado','a milionária reformada')],
+    locais:[L('a carruagem-restaurante','Restaurante','na carruagem-restaurante','🍽️','interior'), L('o vagão de bagagem','Bagagem','no vagão de bagagem','🧳','interior'),
+      L('o beliche 7','Beliche','no beliche 7','🛌','interior'), L('a cabine do maquinista','Cabine','na cabine do maquinista','🚂','interior'),
+      L('o vagão-bar','Bar','no vagão-bar','🍸','interior'), L('o corredor da primeira classe','Corredor','no corredor da primeira classe','🚪','interior'),
+      L('o tejadilho','Tejadilho','no tejadilho','🌙','exterior'), L('a plataforma de Coimbra-B','Plataforma','na plataforma de Coimbra-B','🚉','exterior'),
+      L('a passagem entre carruagens','Passagem','na passagem entre carruagens','💨','exterior')],
+    armas:[Wp('a','lanterna','🏮','pesada','contundente',['de sinalização','do revisor','a petróleo']), Wp('a','mala','💼','pesada','contundente',['de cartão','de couro','cheia de livros']),
+      Wp('o','garfo','🍴','leve','cortante',['de prata da carruagem-restaurante','de peixe','de sobremesa'])],
+    prof:[P('revisor','revisora','quepe-azul'), P('maquinista','maquinista','quepe-azul'), P('empregado de mesa','empregada de mesa'),
+      P('caixeiro-viajante','caixeira-viajante','coco'), P('cozinheiro de bordo','cozinheira de bordo','toque'), P('passageiro do beliche 9','passageira do beliche 9')] },
+
+  { id:'farol', nome:'Farol',
+    lugares:[
+      {em:'no Farol das Gaivotas', nome:'Farol das Gaivotas', ds:'um farol numa ilha onde o barco só passa à quinta-feira'},
+      {em:'no Farol do Cabo Esquecido', nome:'Farol do Cabo Esquecido', ds:'um farol na ponta de um cabo onde o vento nunca se cala'},
+      {em:'na Ilha do Corvo-Marinho', nome:'Ilha do Corvo-Marinho', ds:'uma ilha com um farol, uma capela e demasiadas gaivotas'}],
+    eventos:[
+      {titulo:'A noite do nevoeiro', frase:'na noite do nevoeiro cerrado'}, {titulo:'O temporal de inverno', frase:'durante o temporal de inverno'},
+      {titulo:'A lanterna apagada', frase:'na noite em que a lanterna do farol se apagou'}, {titulo:'O barco que não veio', frase:'no dia em que o barco de abastecimento não veio'}],
+    vitimas:[V('o faroleiro-chefe','a faroleira-chefe'), V('o dono da ilha','a dona da ilha'), V('o caçador de tesouros','a caçadora de tesouros'), V('o ornitólogo famoso','a ornitóloga famosa')],
+    locais:[L('a lanterna do farol','Lanterna','na lanterna do farol','💡','interior'), L('a escadaria em caracol','Escadaria','na escadaria em caracol','🌀','interior'),
+      L('a casa do faroleiro','Casa','na casa do faroleiro','🏠','interior'), L('a sala do rádio','Rádio','na sala do rádio','📻','interior'),
+      L('o armazém de petróleo','Armazém','no armazém de petróleo','🛢️','interior'), L('o cais','Cais','no cais','🛥️','exterior'),
+      L('a gruta das focas','Gruta','na gruta das focas','🦭','exterior'), L('o penhasco','Penhasco','no penhasco','🪨','exterior'), L('a horta','Horta','na horta','🥬','exterior')],
+    armas:[Wp('o','arpão','🔱','pesada','cortante',['de baleeiro','enferrujado','de cabo de faia']), Wp('o','remo','🛶','pesada','contundente',['do bote','partido','de carvalho']),
+      Wp('a','rede','🕸️','leve','asfixia',['de pesca','de emalhar','das lagostas'])],
+    prof:[P('faroleiro','faroleira','gorro'), P('pescador','pescadora','gorro'), P('biólogo marinho','bióloga marinha'),
+      P('meteorologista','meteorologista'), P('mergulhador','mergulhadora'), P('observador de aves','observadora de aves','palha')] },
+
+  { id:'teatro', nome:'Teatro',
+    lugares:[
+      {em:'no Teatro Coliseu das Flores', nome:'Teatro Coliseu das Flores', ds:'um teatro de revista com mais cortinas do que espectadores'},
+      {em:'no Teatro Avenida Nova', nome:'Teatro Avenida Nova', ds:'um teatro antigo onde se ouvem aplausos mesmo com a sala vazia'},
+      {em:'na Ópera de Bolso', nome:'Ópera de Bolso', ds:'uma ópera minúscula com camarins do tamanho de armários'}],
+    eventos:[
+      {titulo:'A noite de estreia', frase:'na noite de estreia'}, {titulo:'O ensaio geral', frase:'durante o ensaio geral'},
+      {titulo:'A última récita', frase:'na última récita da temporada'}, {titulo:'O intervalo fatal', frase:'durante o intervalo do segundo ato'}],
+    vitimas:[V('o empresário teatral','a empresária teatral'), V('o ator principal','a atriz principal'), V('o crítico mais temido','a crítica mais temida'), V('o dono do teatro','a dona do teatro')],
+    locais:[L('o camarim','Camarim','no camarim','💄','interior'), L('os bastidores','Bastidores','nos bastidores','🎭','interior'),
+      L('o fosso da orquestra','Fosso','no fosso da orquestra','🎺','interior'), L('a bilheteira','Bilheteira','na bilheteira','🎟️','interior'),
+      L('o guarda-roupa','Guarda-roupa','no guarda-roupa','👗','interior'), L('a teia por cima do palco','Teia','na teia por cima do palco','🪜','interior'),
+      L('o beco da porta dos artistas','Beco','no beco da porta dos artistas','🌃','exterior'), L('o terraço','Terraço','no terraço','🌆','exterior'),
+      L('a esplanada em frente','Esplanada','na esplanada em frente','☕','exterior')],
+    armas:[Wp('o','florete','🤺','leve','cortante',['de esgrima','do segundo ato','de cena']), Wp('o','saco','⏳','pesada','contundente',['de areia do cenário','de contrapeso','de lastro']),
+      Wp('o','pó de arroz','🌸','leve','veneno',['envenenado','do camarim','da diva'])],
+    prof:[P('ponto','ponto'), P('encenador','encenadora','boina'), P('bailarino','bailarina'), P('contrarregra','contrarregra','gorro'),
+      P('ator secundário','atriz secundária'), P('crítico de teatro','crítica de teatro','coco'), P('maestro','maestrina')] },
+
+  { id:'termas', nome:'Hotel termal',
+    lugares:[
+      {em:'no Grande Hotel das Termas de Vale Fundo', nome:'Grande Hotel de Vale Fundo', ds:'um hotel de 1903 onde a água sabe a ovo e os hóspedes a reumático'},
+      {em:'nas Termas da Fonte Santa', nome:'Termas da Fonte Santa', ds:'umas termas na montanha, famosas por curar tudo menos a curiosidade'},
+      {em:'no Hotel Balneário Bela Vista', nome:'Hotel Balneário Bela Vista', ds:'um balneário de azulejos onde o vapor esconde quase tudo'}],
+    eventos:[
+      {titulo:'O baile dos aquistas', frase:'durante o baile dos aquistas'}, {titulo:'A semana do reumático', frase:'na semana mais concorrida do reumático'},
+      {titulo:'O banho das seis', frase:'logo a seguir ao banho das seis da manhã'}, {titulo:'O torneio de bilhar', frase:'durante o torneio de bilhar do hotel'}],
+    vitimas:[V('o diretor do hotel','a diretora do hotel'), V('o hóspede mais rico','a hóspede mais rica'), V('o médico das termas','a médica das termas'), V('o campeão de bilhar','a campeã de bilhar')],
+    locais:[L('a piscina termal','Piscina','na piscina termal','🛁','interior'), L('a sauna','Sauna','na sauna','🧖','interior'),
+      L('a sala de bilhar','Bilhar','na sala de bilhar','🎱','interior'), L('o salão de chá','Salão de chá','no salão de chá','🫖','interior'),
+      L('a receção','Receção','na receção','🛎️','interior'), L('o quarto 214','Quarto 214','no quarto 214','🔑','interior'),
+      L('a fonte sulfurosa','Fonte','junto à fonte sulfurosa','⛲','exterior'), L('o parque das tílias','Parque','no parque das tílias','🌳','exterior'),
+      L('o coreto','Coreto','no coreto','🎶','exterior')],
+    armas:[Wp('o','taco','🥢','leve','contundente',['de bilhar','de snooker','de marfim']), Wp('a','toalha','🧺','leve','asfixia',['turca','do spa','com o monograma do hotel']),
+      Wp('o','frasquinho','🧴','leve','veneno',['de sais de banho','de óleo de massagem','de água-de-colónia'])],
+    prof:[P('rececionista','rececionista'), P('massagista','massagista'), P('gerente do hotel','gerente do hotel','coco'),
+      P('aquista com reumático','aquista com reumático'), P('médico hidrologista','médica hidrologista',null,'esteto'), P('porteiro','porteira','quepe-azul'),
+      P('campeão de bilhar','campeã de bilhar')] },
+
+  { id:'navio', nome:'Navio',
+    lugares:[
+      {em:'a bordo do paquete Santa Bárbara', nome:'Paquete Santa Bárbara', ds:'um paquete a caminho da Madeira, com três dias de mar pela frente'},
+      {em:'a bordo do Princesa do Atlântico', nome:'Princesa do Atlântico', ds:'um navio de cruzeiro antigo onde a orquestra nunca para de tocar'},
+      {em:'a bordo do cargueiro Rosa dos Ventos', nome:'Cargueiro Rosa dos Ventos', ds:'um cargueiro com seis passageiros e uma carga que ninguém declarou'}],
+    eventos:[
+      {titulo:'A festa do comandante', frase:'durante a festa do comandante'}, {titulo:'A tempestade em alto-mar', frase:'na noite da tempestade em alto-mar'},
+      {titulo:'O jantar de gala', frase:'durante o jantar de gala'}, {titulo:'O nevoeiro ao largo', frase:'quando o nevoeiro apanhou o navio ao largo'}],
+    vitimas:[V('o armador','a armadora'), V('o passageiro da suíte real','a passageira da suíte real'), V('o joalheiro','a joalheira'), V('o comissário de bordo','a comissária de bordo')],
+    locais:[L('a casa das máquinas','Máquinas','na casa das máquinas','⚙️','interior'), L('a ponte de comando','Ponte','na ponte de comando','🛳️','interior'),
+      L('o salão de baile','Salão','no salão de baile','💃','interior'), L('o camarote 12','Camarote','no camarote 12','🚪','interior'),
+      L('a cozinha de bordo','Cozinha','na cozinha de bordo','🍳','interior'), L('o porão','Porão','no porão','📦','interior'),
+      L('o convés','Convés','no convés','🌊','exterior'), L('a popa','Popa','na popa','🌅','exterior'), L('o bote salva-vidas','Bote','no bote salva-vidas','🛶','exterior')],
+    armas:[Wp('a','boia','🛟','pesada','contundente',['salva-vidas','de cortiça','com o nome do navio']), Wp('o','sextante','🔭','pesada','contundente',['de latão','do comandante','de bolso']),
+      Wp('a','corrente','⛓️','pesada','asfixia',['da âncora','de ferro','do porão'])],
+    prof:[P('comandante','comandante','quepe-branco'), P('marinheiro','marinheira','quepe-branco'), P('comissário de bordo','comissária de bordo'),
+      P('radiotelegrafista','radiotelegrafista'), P('pianista do salão','pianista do salão'), P('passageiro de primeira classe','passageira de primeira classe','coco'),
+      P('cozinheiro de bordo','cozinheira de bordo','toque')] },
+
+  { id:'mosteiro', nome:'Mosteiro',
+    lugares:[
+      {em:'no Mosteiro de São Bento da Névoa', nome:'Mosteiro de São Bento da Névoa', ds:'um mosteiro no cimo da serra, onde se fala pouco e se ouve tudo'},
+      {em:'no Convento das Clarissas do Monte', nome:'Convento das Clarissas do Monte', ds:'um convento com um licor famoso e uma porta que range'},
+      {em:'na Abadia de Santa Eufémia', nome:'Abadia de Santa Eufémia', ds:'uma abadia meio em ruínas, habitada por seis monges e um gato'}],
+    eventos:[
+      {titulo:'A vigília de Natal', frase:'durante a vigília de Natal'}, {titulo:'O retiro de silêncio', frase:'no terceiro dia do retiro de silêncio'},
+      {titulo:'A visita do bispo', frase:'durante a visita do bispo'}, {titulo:'A noite dos sinos', frase:'na noite em que os sinos tocaram sozinhos'}],
+    vitimas:[V('o abade','a abadessa'), V('o benfeitor do mosteiro','a benfeitora do mosteiro'), V('o restaurador de manuscritos','a restauradora de manuscritos'), V('o peregrino misterioso','a peregrina misteriosa')],
+    locais:[L('o scriptorium','Scriptorium','no scriptorium','📜','interior'), L('o refeitório','Refeitório','no refeitório','🥣','interior'),
+      L('a botica','Botica','na botica','🌿','interior'), L('a torre sineira','Torre','na torre sineira','🔔','interior'),
+      L('a cripta','Cripta','na cripta','💀','interior'), L('a sala do capítulo','Capítulo','na sala do capítulo','🪑','interior'),
+      L('o claustro','Claustro','no claustro','🏛️','exterior'), L('a horta dos monges','Horta','na horta dos monges','🥕','exterior'),
+      L('o cemitério velho','Cemitério','no cemitério velho','🪦','exterior')],
+    armas:[Wp('o','turíbulo','🪔','pesada','contundente',['de prata','do altar','de latão']), Wp('o','cordão','🧶','leve','asfixia',['do hábito','de lã crua','de seda dourada']),
+      Wp('o','elixir','⚗️','leve','veneno',['de ervas','do boticário','de licor beneditino'])],
+    prof:[P('monge','monja'), P('irmão porteiro','irmã porteira'), P('boticário','boticária'), P('copista','copista'),
+      P('peregrino','peregrina','palha'), P('sineiro','sineira')] },
+
+  { id:'circo', nome:'Circo',
+    lugares:[
+      {em:'no Circo Irmãos Malabar', nome:'Circo Irmãos Malabar', ds:'um circo de família que passa o inverno numa vila do Ribatejo'},
+      {em:'no Grande Circo Estrela do Norte', nome:'Grande Circo Estrela do Norte', ds:'uma tenda às riscas com lugar para trezentas pessoas e um leão reformado'},
+      {em:'no Circo Ambulante Pirueta', nome:'Circo Ambulante Pirueta', ds:'um circo de três roulottes e muita imaginação'}],
+    eventos:[
+      {titulo:'A estreia na vila', frase:'na noite da estreia na vila'}, {titulo:'O número do trapézio', frase:'durante o número do trapézio'},
+      {titulo:'A noite do apagão', frase:'na noite em que a tenda ficou às escuras'}, {titulo:'A partida da caravana', frase:'na véspera da partida da caravana'}],
+    vitimas:[V('o diretor do circo','a diretora do circo'), V('o domador de leões','a domadora de leões'), V('o ilusionista','a ilusionista'), V('o homem-bala','a mulher-bala')],
+    locais:[L('o picadeiro','Picadeiro','no picadeiro','🎪','interior'), L('a jaula dos leões','Jaula','na jaula dos leões','🦁','interior'),
+      L('o trapézio','Trapézio','no trapézio','🤸','interior'), L('o estábulo dos póneis','Estábulo','no estábulo dos póneis','🐴','interior'),
+      L('o camarim dos palhaços','Camarim','no camarim dos palhaços','🤡','interior'), L('a roulotte do ilusionista','Roulotte','na roulotte do ilusionista','🚐','interior'),
+      L('a banca das pipocas','Pipocas','na banca das pipocas','🍿','exterior'), L('a feira de diversões','Feira','na feira de diversões','🎡','exterior'),
+      L('o parque das roulottes','Parque','no parque das roulottes','🏕️','exterior')],
+    armas:[Wp('o','malabar','🎳','pesada','contundente',['de madeira','pintado às riscas','de fogo apagado']), Wp('a','corneta','📯','pesada','contundente',['do palhaço','de latão','amolgada']),
+      Wp('o','algodão-doce','🍭','leve','veneno',['envenenado','cor-de-rosa','da banca'])],
+    prof:[P('palhaço','palhaça'), P('trapezista','trapezista'), P('domador','domadora'), P('ilusionista','ilusionista','cartola'),
+      P('malabarista','malabarista'), P('equilibrista','equilibrista'), P('engolidor de fogo','engolidora de fogo')] },
+
+  { id:'museu', nome:'Museu',
+    lugares:[
+      {em:'no Museu do Azulejo Esquecido', nome:'Museu do Azulejo Esquecido', ds:'um museu com mais azulejos do que visitantes'},
+      {em:'no Museu de História Natural da Ribeira', nome:'Museu de História Natural da Ribeira', ds:'um museu de esqueletos, pedras e borboletas em vitrines'},
+      {em:'na Galeria Barreiros & Filhos', nome:'Galeria Barreiros & Filhos', ds:'uma galeria de arte onde ninguém sabe ao certo o que é original'}],
+    eventos:[
+      {titulo:'A inauguração da exposição', frase:'durante a inauguração da exposição'}, {titulo:'A noite dos museus', frase:'durante a noite dos museus'},
+      {titulo:'O leilão secreto', frase:'durante um leilão secreto depois do fecho'}, {titulo:'A chegada da múmia', frase:'no dia em que chegou a múmia emprestada'}],
+    vitimas:[V('o curador','a curadora'), V('o colecionador milionário','a colecionadora milionária'), V('o diretor do museu','a diretora do museu'), V('o perito em falsificações','a perita em falsificações')],
+    locais:[L('a sala egípcia','Sala egípcia','na sala egípcia','🏺','interior'), L('a sala dos dinossauros','Dinossauros','na sala dos dinossauros','🦕','interior'),
+      L('o cofre','Cofre','no cofre','🔐','interior'), L('o gabinete de restauro','Restauro','no gabinete de restauro','🖌️','interior'),
+      L('a loja do museu','Loja','na loja do museu','🛍️','interior'), L('a cafetaria','Cafetaria','na cafetaria','🥐','interior'),
+      L('o jardim das esculturas','Jardim','no jardim das esculturas','🌷','exterior'), L('o telhado','Telhado','no telhado','🏚️','exterior'),
+      L('a escadaria da entrada','Escadaria','na escadaria da entrada','🏛️','exterior')],
+    armas:[Wp('a','moldura','🖼️','pesada','contundente',['dourada','de carvalho','de um retrato falso']), Wp('o','escopro','⛏️','pesada','cortante',['de escultor','de restauro','de pedreiro']),
+      Wp('o','verniz','🫙','leve','veneno',['tóxico','de restauro','sem rótulo'])],
+    prof:[P('guarda-noturno','guarda-noturna','quepe-azul'), P('restaurador','restauradora'), P('guia do museu','guia do museu'),
+      P('arqueólogo','arqueóloga','palha'), P('falsificador arrependido','falsificadora arrependida'), P('estudante de belas-artes','estudante de belas-artes','boina')] },
+
+  { id:'neve', nome:'Estância de neve',
+    lugares:[
+      {em:'no Hotel Neve Alta', nome:'Hotel Neve Alta', ds:'um hotel de montanha isolado pela neve desde terça-feira'},
+      {em:'no Refúgio do Lobo Branco', nome:'Refúgio do Lobo Branco', ds:'um antigo abrigo de pastores transformado em pousada de luxo'},
+      {em:'na Pousada da Serra Gelada', nome:'Pousada da Serra Gelada', ds:'uma pousada onde o aquecimento falha sempre à meia-noite'}],
+    eventos:[
+      {titulo:'A noite do nevão', frase:'na noite do grande nevão'}, {titulo:'A corrida de trenós', frase:'durante a corrida de trenós'},
+      {titulo:'O jantar à lareira', frase:'durante o jantar à lareira'}, {titulo:'A estrada cortada', frase:'no dia em que a neve cortou a estrada'}],
+    vitimas:[V('o instrutor de esqui','a instrutora de esqui'), V('o dono do hotel','a dona do hotel'), V('o campeão de trenó','a campeã de trenó'), V('o fabricante de queijo','a fabricante de queijo')],
+    locais:[L('a casa das botas','Botas','na casa das botas','🥾','interior'), L('o salão da lareira','Lareira','no salão da lareira','🪵','interior'),
+      L('a garagem dos trenós','Trenós','na garagem dos trenós','🛷','interior'), L('a cave dos queijos','Cave','na cave dos queijos','🧀','interior'),
+      L('a sala de jogos','Jogos','na sala de jogos','🎲','interior'), L('a pista de esqui','Pista','na pista de esqui','⛷️','exterior'),
+      L('o teleférico','Teleférico','no teleférico','🚡','exterior'), L('o boneco de neve','Boneco','junto ao boneco de neve','☃️','exterior'),
+      L('o miradouro gelado','Miradouro','no miradouro gelado','🏔️','exterior')],
+    armas:[Wp('o','bastão','🎿','leve','contundente',['de esqui','de alumínio','partido']), Wp('a','pedra','🧊','pesada','contundente',['de gelo','de curling','gelada']),
+      Wp('a','fondue','🫕','leve','veneno',['de queijo da serra','envenenada','de chocolate'])],
+    prof:[P('instrutor de esqui','instrutora de esqui','gorro'), P('pastor','pastora','gorro'), P('queijeiro','queijeira'),
+      P('socorrista','socorrista','gorro'), P('fotógrafo de paisagens','fotógrafa de paisagens',null,'camera'), P('turista perdido','turista perdida','gorro')] },
+
+  { id:'romaria', nome:'Festa da aldeia',
+    lugares:[
+      {em:'na Romaria de Santa Rita do Monte', nome:'Romaria de Santa Rita do Monte', ds:'uma romaria no alto de um monte, com procissão, banda e quermesse'},
+      {em:'nas Festas de Vila Formosa', nome:'Festas de Vila Formosa', ds:'uma festa de aldeia com banda, farturas e rivalidades antigas'},
+      {em:'na Festa de São Bartolomeu do Ribeiro', nome:'Festa de São Bartolomeu do Ribeiro', ds:'uma festa de verão onde toda a gente é primo de alguém'}],
+    eventos:[
+      {titulo:'O arraial', frase:'durante o arraial'}, {titulo:'A procissão', frase:'durante a procissão'},
+      {titulo:'O concurso de doçaria', frase:'durante o concurso de doçaria'}, {titulo:'O fogo de artifício', frase:'durante o fogo de artifício'}],
+    vitimas:[V('o presidente da junta','a presidente da junta'), V('o mordomo da festa','a mordoma da festa'), V('o campeão de sueca','a campeã de sueca'), V('o vencedor da rifa','a vencedora da rifa')],
+    locais:[L('a tasca','Tasca','na tasca','🍺','interior'), L('a sacristia','Sacristia','na sacristia','✝️','interior'),
+      L('a casa do povo','Casa do povo','na casa do povo','🏘️','interior'), L('o salão de bailes','Salão','no salão de bailes','💃','interior'),
+      L('o adro da igreja','Adro','no adro da igreja','⛪','exterior'), L('a barraca das farturas','Farturas','na barraca das farturas','🥨','exterior'),
+      L('o carrossel','Carrossel','no carrossel','🎠','exterior'), L('o palco do conjunto','Palco','no palco do conjunto','🎤','exterior'),
+      L('o tiro ao alvo','Tiro ao alvo','no tiro ao alvo','🎯','exterior')],
+    armas:[Wp('o','espeto','🍢','leve','cortante',['de sardinhas','de frango','de churrasco']), Wp('o','foguete','🎆','leve','contundente',['de lágrimas','apagado','de três estoiros']),
+      Wp('a','concertina','🪗','pesada','contundente',['do tio Zé','de oito baixos','desafinada'])],
+    prof:[P('tocador de concertina','tocadora de concertina'), P('farturista','farturista'), P('sacristão','sacristã'),
+      P('presidente da comissão de festas','presidente da comissão de festas'), P('vendedor de rifas','vendedora de rifas','boina'), P('campeão de sueca','campeã de sueca')] },
+
+  { id:'observatorio', nome:'Observatório',
+    lugares:[
+      {em:'no Observatório do Alto da Coruja', nome:'Observatório do Alto da Coruja', ds:'um observatório numa serra sem luzes, onde as noites são muito longas'},
+      {em:'na Estação de Astronomia de Monte Claro', nome:'Estação de Astronomia de Monte Claro', ds:'uma estação científica com mais telescópios do que cadeiras'},
+      {em:'no Planetário da Rua das Estrelas', nome:'Planetário da Rua das Estrelas', ds:'um planetário antigo onde o céu foi pintado à mão'}],
+    eventos:[
+      {titulo:'O eclipse da lua', frase:'durante o eclipse da lua'}, {titulo:'A chuva de estrelas', frase:'na noite da chuva de estrelas'},
+      {titulo:'A passagem do cometa', frase:'na noite em que o cometa passou'}, {titulo:'A conferência', frase:'no último dia da conferência de astronomia'}],
+    vitimas:[V('o astrónomo-chefe','a astrónoma-chefe'), V('o mecenas da ciência','a mecenas da ciência'), V('o caçador de cometas','a caçadora de cometas'), V('o cientista premiado','a cientista premiada')],
+    locais:[L('a cúpula do telescópio','Cúpula','na cúpula do telescópio','🔭','interior'), L('a sala dos computadores','Computadores','na sala dos computadores','💻','interior'),
+      L('o laboratório','Laboratório','no laboratório','🔬','interior'), L('a mapoteca','Mapoteca','na mapoteca','🗺️','interior'),
+      L('os dormitórios','Dormitórios','nos dormitórios','🛌','interior'), L('a sala de conferências','Conferências','na sala de conferências','🎙️','interior'),
+      L('o terraço de observação','Terraço','no terraço de observação','🌌','exterior'), L('a antena de rádio','Antena','junto à antena de rádio','📡','exterior'),
+      L('o trilho do monte','Trilho','no trilho do monte','🌲','exterior')],
+    armas:[Wp('o','meteorito','☄️','pesada','contundente',['da coleção','de ferro','do tamanho de um punho']), Wp('o','globo','🌍','pesada','contundente',['celeste','de latão','terrestre']),
+      Wp('o','cabo','🔌','leve','asfixia',['do telescópio','elétrico','de rede'])],
+    prof:[P('astrónomo','astrónoma'), P('técnico do telescópio','técnica do telescópio'), P('estudante de doutoramento','estudante de doutoramento'),
+      P('astrólogo','astróloga','turbante'), P('engenheiro de rádio','engenheira de rádio'), P('caçador de óvnis','caçadora de óvnis','gorro')] }
+];
+
+const MOTIVOS = [
+  'uma herança que não queria dividir', 'uma dívida antiga que estava prestes a vir a público',
+  'um maço de cartas comprometedoras', 'uma ofensa que nunca perdoou',
+  'ciúmes que vinham de muito longe', 'um segredo de família que a vítima ameaçava contar',
+  'um testamento que tinha sido alterado na véspera', 'um quadro falso vendido como verdadeiro',
+  'um bilhete de lotaria premiado', 'uma receita secreta de pastéis'
+];
+const REMATES = [
+  'A Inspetora Pimenta fechou o caderno e pediu um galão bem quente.',
+  'A Inspetora Pimenta guardou a lupa. Ainda vai a tempo do último comboio.',
+  'Ninguém aplaudiu, mas a Inspetora Pimenta sorriu por dentro.',
+  'O culpado ainda tentou arranjar um álibi. Ninguém acreditou.',
+  'A Inspetora Pimenta escreveu «caso encerrado» com a sua melhor letra.',
+  'Lá fora, a chuva parou. Coincidência? A Inspetora Pimenta acha que não.'
+];
+const ERROS = [
+  'A Inspetora Pimenta levanta uma sobrancelha. Ainda há algo que não encaixa.',
+  'Hum. O álibi aguenta-se. Revê as pistas com calma.',
+  'Quase. Uma das peças não bate certo com as pistas.'
+];
+const OLHOS = ['castanhos','azuis','verdes'];
+const IRIS = {castanhos:'#7B4A26', azuis:'#2F7BE0', verdes:'#2E9E5B'};
+const TIPO = {interior:'dentro de portas', exterior:'ao ar livre'};
+const FERIDA = {
+  contundente:'O médico-legista encontrou sinais de uma pancada forte.',
+  cortante:'O médico-legista encontrou um corte limpo.',
+  veneno:'O médico-legista encontrou vestígios de veneno.',
+  asfixia:'O médico-legista concluiu que houve asfixia.'
+};
+const FERIDA_CURTA = {contundente:'marcas de pancada', cortante:'corta', veneno:'envenena', asfixia:'sufoca'};
+const NUM = ['zero','uma','duas','três','quatro','cinco','seis'];
+const LEVELS = [
+  {n:3, label:'fácil', roman:'I'},
+  {n:4, label:'médio', roman:'II'},
+  {n:5, label:'exigente', roman:'III'}
+];
+
+/* ================= looks ================= */
+const PELES = ['#F4D2B6','#F2CBA8','#EDBE98','#E8B48C','#D9A07A','#C98B62','#B87A52','#9A6240','#7E4E33'];
+const CABELOS = ['#2A211C','#5A3B22','#6B4428','#C0622B','#E2BE62','#B9B9B9','#8F8F8F','#1E1612'];
+const ROUPAS = ['#7B5CC4','#3B4A63','#12857D','#1F3A8A','#D63A78','#3E8A4F','#E8A33D','#5E2240','#2450C8','#C0392B'];
+const PENTEADOS = {m:['careca','curto','risca','caracois','curto','risca'], f:['franja','comprido','coque','caracois','rabo','curto']};
+const BARBAS = ['bigode','farfalhudo','barba','pera'];
+const CHAPEUS = {m:['coco','boina','gorro','palha','cartola'], f:['senhora','boina','lenco','gorro','turbante','palha']};
+const ACESSORIOS = {m:['gravata','laco','cachecol'], f:['perolas','brincos','cachecol','laco']};
+
+function makeSuspect(r, prof, mania, used, forced){
+  const g = forced ? forced.g : (r() < 0.5 ? 'm' : 'f');
+  let nome, curto;
+  if(forced){ nome = forced.nome; curto = forced.nome.length <= 12 ? forced.nome : forced.nome.split(' ')[0]; }
+  else {
+    let first; do { first = pick(r, g==='m' ? NOMES_M : NOMES_F); } while(used.has(first));
+    let sur; do { sur = pick(r, APELIDOS); } while(used.has(sur));
+    used.add(first); used.add(sur);
+    nome = `${first} ${sur}`; curto = first;
+  }
+  const chapeu = r() < 0.45;
+  return {
+    g, nome, curto, ds:`${cap(prof[g])}. ${mania}`,
+    olhos:pick(r,OLHOS), oculos:r()<0.5, mao:r()<0.35?'esquerda':'direita', chapeu,
+    skin:pick(r,PELES), hairCol:pick(r,CABELOS), hair:pick(r,PENTEADOS[g]),
+    facial: g==='m' && r()<0.5 ? pick(r,BARBAS) : null,
+    hat: chapeu ? (prof.hat || pick(r, CHAPEUS[g])) : null, hatCol:pick(r,ROUPAS),
+    acc: prof.acc || (r()<0.6 ? pick(r, ACESSORIOS[g]) : null), accCol:pick(r,ROUPAS),
+    cor:pick(r,ROUPAS), tint:pick(r,['a','b','c','d'])
+  };
+}
+function makeVictim(r, tema, used){
+  const g = r() < 0.5 ? 'm' : 'f';
+  let first; do { first = pick(r, g==='m' ? NOMES_M : NOMES_F); } while(used.has(first));
+  let sur; do { sur = pick(r, APELIDOS); } while(used.has(sur));
+  used.add(first); used.add(sur);
+  return {g, nome:`${first} ${sur}`, papel:pick(r, tema.vitimas)[g]};
+}
+function makeWeapon(r, w){ const v = pick(r, w.variants); return {nome:`${w.art} ${w.base} ${v}`, curto:cap(w.base), ic:w.ic, peso:w.peso, ferida:w.ferida}; }
+
+/* ================= portraits, assembled from parts ================= */
+const K = '#1B1F3A';
+function hairParts(st, H){
+  switch(st){
+    case 'careca': return {back:'', front:`<ellipse cx="20" cy="28" rx="2.4" ry="5" fill="${H}"/><ellipse cx="44" cy="28" rx="2.4" ry="5" fill="${H}"/>`};
+    case 'curto': return {back:'', front:`<path d="M19.5 27 C18.5 13 45.5 13 44.5 27 C42 21 38 19.5 32 19.5 C26 19.5 22 21 19.5 27Z" fill="${H}"/>`};
+    case 'risca': return {back:'', front:`<path d="M19.5 28 C18 13 45 12 44.5 27 C42 20 34 18.5 27 19.5 C24 21 21 24 19.5 28Z" fill="${H}"/>`};
+    case 'franja': return {back:`<path d="M18 31 C17 11 47 11 46 31 L47 42 L17 42Z" fill="${H}"/>`, front:`<path d="M19.5 26 C20 13 44 13 44.5 26 C38 22.5 26 22.5 19.5 26Z" fill="${H}"/>`};
+    case 'comprido': return {back:`<path d="M17 30 C16 9 48 9 47 30 L50 54 C44 50 20 50 14 54Z" fill="${H}"/>`, front:`<path d="M19.5 28 C19 14 45 13 44.5 28 C40 19 30 18 19.5 28Z" fill="${H}"/>`};
+    case 'coque': return {back:`<circle cx="32" cy="12" r="7" fill="${H}" stroke="${K}" stroke-width="1.2"/>`, front:`<path d="M19.5 29 C18 14 46 14 44.5 29 C41 20 23 20 19.5 29Z" fill="${H}"/>`};
+    case 'caracois': return {back:[[19,24],[22,16],[29,12],[36,12],[43,16],[46,24],[18,32],[46,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${H}"/>`).join(''),
+      front:`<path d="M19.5 26 C19 15 45 15 44.5 26 C40 21 24 21 19.5 26Z" fill="${H}"/>`};
+    case 'rabo': return {back:`<ellipse cx="46.5" cy="35" rx="4" ry="9" fill="${H}" stroke="${K}" stroke-width="1.1" transform="rotate(-15 46.5 35)"/>`,
+      front:`<path d="M19.5 27 C18.5 13 45.5 13 44.5 27 C42 21 38 19.5 32 19.5 C26 19.5 22 21 19.5 27Z" fill="${H}"/>`};
+  }
+  return {back:'', front:''};
+}
+function facialPart(f, H){
+  switch(f){
+    case 'bigode': return `<path d="M26.5 34.2 C29 32.6 31 33.4 32 34.2 C33 33.4 35 32.6 37.5 34.2 C35 36 32.5 35.2 32 34.8 C31.5 35.2 29 36 26.5 34.2Z" fill="${H}"/>`;
+    case 'farfalhudo': return `<path d="M25 35 C27 32.5 30.5 33 32 34.5 C33.5 33 37 32.5 39 35 C41 34.5 42 32.5 42 31.5 C42 36 37 37 32 35.6 C27 37 22 36 22 31.5 C22 32.5 23 34.5 25 35Z" fill="${H}"/>`;
+    case 'barba': return `<path d="M20.5 31 C21 45 43 45 43.5 31 C41 39 36 36.5 32 36.5 C28 36.5 23 39 20.5 31Z" fill="${H}"/>`;
+    case 'pera': return `<path d="M29.5 39.5 C30 44 34 44 34.5 39.5 C33 40.6 31 40.6 29.5 39.5Z" fill="${H}"/>`;
+  }
+  return '';
+}
+function hatPart(h, C){
+  const quepe = (top) => `<path d="M17 19 C17 9 47 9 47 19Z" fill="${top}" stroke="${K}" stroke-width="1.2"/><rect x="18" y="18" width="28" height="4" fill="${K}"/><path d="M20 22 C26 25 38 25 44 22 L44 23.5 C38 27 26 27 20 23.5Z" fill="${K}"/><circle cx="32" cy="15" r="2" fill="#FFCB2E"/>`;
+  switch(h){
+    case 'quepe-azul': return quepe('#2A3A6E');
+    case 'quepe-branco': return quepe('#FFFFFF');
+    case 'toque': return `<path d="M22 21 L22 13 C17 13 16 6 22 6 C23 1 30 0 32.5 3.5 C35 0 42 1 42 6 C48 6 47 13 42 13 L42 21Z" fill="#FFFFFF" stroke="${K}" stroke-width="1.2"/><path d="M22 18 L42 18" stroke="${K}" stroke-width="1"/>`;
+    case 'palha': return `<ellipse cx="32" cy="19" rx="20" ry="4" fill="#E9C46A" stroke="${K}" stroke-width="1.2"/><path d="M22 19 C22 8 42 8 42 19Z" fill="#E9C46A" stroke="${K}" stroke-width="1.2"/><rect x="22" y="15" width="20" height="3" fill="${C}"/>`;
+    case 'gorro': return `<path d="M19 22 C18 6 46 6 45 22Z" fill="${C}" stroke="${K}" stroke-width="1.2"/><rect x="18.5" y="18.5" width="27" height="5" rx="2" fill="${C}" stroke="${K}" stroke-width="1.2"/><circle cx="32" cy="6.5" r="3.2" fill="#FFFFFF" stroke="${K}" stroke-width="1"/>`;
+    case 'coco': return `<path d="M20.5 20 C20.5 7 43.5 7 43.5 20Z" fill="${K}"/><rect x="16" y="18.5" width="32" height="3.2" rx="1.6" fill="${K}"/><rect x="20.5" y="15.5" width="23" height="2.6" fill="${C}"/>`;
+    case 'boina': return `<ellipse cx="29" cy="17.5" rx="15" ry="5.5" fill="${C}" stroke="${K}" stroke-width="1.2" transform="rotate(-8 29 17.5)"/><circle cx="30" cy="11.5" r="1.6" fill="${K}"/>`;
+    case 'cartola': return `<rect x="22" y="1" width="20" height="16" rx="1.5" fill="${K}"/><rect x="22" y="12.5" width="20" height="3" fill="${C}"/><rect x="15" y="16" width="34" height="3.2" rx="1.6" fill="${K}"/>`;
+    case 'turbante': return `<path d="M18 25 C14 6 50 6 46 25 C40 18.5 24 18.5 18 25Z" fill="${C}" stroke="${K}" stroke-width="1.2"/><path d="M22 21 C26 12 38 12 42 21" fill="none" stroke="#FFCB2E" stroke-width="1.5"/><circle cx="32" cy="16" r="2.6" fill="#FFCB2E" stroke="${K}" stroke-width=".8"/>`;
+    case 'senhora': return `<ellipse cx="32" cy="19" rx="19" ry="3.6" fill="${C}" stroke="${K}" stroke-width="1.2"/><path d="M22 19 C22 9 42 9 42 19Z" fill="${C}" stroke="${K}" stroke-width="1.2"/><rect x="22" y="15" width="20" height="2.6" fill="${K}"/><path d="M40 13 C45 4 52 5 50 10 C48 9 44 10 41.5 15Z" fill="#FFFFFF" stroke="${K}" stroke-width=".9"/>`;
+    case 'lenco': return `<path d="M18 27 C15 9 49 9 46 27 C41 20 23 20 18 27Z" fill="${C}" stroke="${K}" stroke-width="1.2"/><circle cx="26" cy="16" r="1.3" fill="#FFFFFF"/><circle cx="32" cy="13.5" r="1.3" fill="#FFFFFF"/><circle cx="38" cy="16" r="1.3" fill="#FFFFFF"/><path d="M44.5 25 L51 32 L45 33Z" fill="${C}" stroke="${K}" stroke-width="1"/>`;
+  }
+  return '';
+}
+function accParts(a, C){
+  switch(a){
+    case 'gravata': return {body:`<path d="M29 46 L32 52 L35 46Z" fill="#F4F4F0"/><path d="M31 48 L33 48 L33.6 58 L32 60 L30.4 58Z" fill="${C}"/>`, face:''};
+    case 'laco': return {body:`<path d="M27 47 L32 49.5 L27 52Z M37 47 L32 49.5 L37 52Z" fill="${C}" stroke="${K}" stroke-width=".8"/><circle cx="32" cy="49.5" r="1.4" fill="${C}" stroke="${K}" stroke-width=".8"/>`, face:''};
+    case 'perolas': return {body:[27.5,32,36.5].map((x,i)=>`<circle cx="${x}" cy="${i===1?49.5:48.5}" r="${i===1?2:1.6}" fill="#F4F4F0" stroke="${K}" stroke-width=".8"/>`).join(''), face:''};
+    case 'cachecol': return {body:`<path d="M22.5 45 C26 49.5 38 49.5 41.5 45 L42 49.5 C38 54 26 54 22 49.5Z" fill="${C}" stroke="${K}" stroke-width="1"/><rect x="35" y="50" width="5" height="11" rx="1" fill="${C}" stroke="${K}" stroke-width="1"/>`, face:''};
+    case 'brincos': return {body:'', face:`<circle cx="19.8" cy="36" r="2" fill="#FFCB2E" stroke="${K}" stroke-width=".6"/><circle cx="44.2" cy="36" r="2" fill="#FFCB2E" stroke="${K}" stroke-width=".6"/>`};
+    case 'esteto': return {body:`<path d="M24 47 C26 56 30 54 30 50" fill="none" stroke="${K}" stroke-width="1.5"/><path d="M40 47 C38 56 34 54 34 50" fill="none" stroke="${K}" stroke-width="1.5"/><circle cx="32" cy="53" r="2.4" fill="#B0B6C2" stroke="${K}" stroke-width="1"/>`, face:''};
+    case 'camera': return {body:`<rect x="27" y="51" width="10" height="7" rx="1.5" fill="${K}"/><circle cx="32" cy="54.5" r="2.2" fill="#9FB4FF"/>`, face:''};
+  }
+  return {body:'', face:''};
+}
+function portrait(s){
+  const H = s.hairCol, S = s.skin, iris = IRIS[s.olhos];
+  const hair = hairParts(s.hair, H), acc = accParts(s.acc, s.accCol);
+  const glasses = s.oculos ? `<g fill="none" stroke="${K}" stroke-width="1.5"><circle cx="26.5" cy="29" r="4.6"/><circle cx="37.5" cy="29" r="4.6"/><path d="M31.1 28.6 C31.8 27.8 32.2 27.8 32.9 28.6"/></g>` : '';
+  const pen = `<g transform="translate(${s.mao==='esquerda' ? 9 : 49} 50) rotate(${s.mao==='esquerda' ? -25 : 25})"><rect x="-1.6" y="-9" width="3.2" height="13" rx="1" fill="#FFCB2E" stroke="${K}" stroke-width=".9"/><path d="M-1.6 4 L0 7.5 L1.6 4Z" fill="${K}"/></g>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <rect width="64" height="64" fill="var(--tint-${s.tint})"/>
+    ${hair.back}
+    <path d="M9 66 C10 51 21 45.5 32 45.5 C43 45.5 54 51 55 66Z" fill="${s.cor}" stroke="${K}" stroke-width="1.2"/>
+    ${acc.body}
+    <rect x="28.5" y="38" width="7" height="8.5" fill="${S}"/>
+    <ellipse cx="32" cy="29.5" rx="12.5" ry="13.8" fill="${S}" stroke="${K}" stroke-width="1.2"/>
+    <ellipse cx="26.5" cy="29" rx="3.1" ry="3.3" fill="#FFFFFF"/><ellipse cx="37.5" cy="29" rx="3.1" ry="3.3" fill="#FFFFFF"/>
+    <circle cx="26.8" cy="29.5" r="2" fill="${iris}"/><circle cx="37.8" cy="29.5" r="2" fill="${iris}"/>
+    <circle cx="27" cy="29.6" r=".85" fill="${K}"/><circle cx="38" cy="29.6" r=".85" fill="${K}"/>
+    <path d="M23.5 24.6 L28.5 24" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/><path d="M35.5 24 L40.5 24.6" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M32 30.5 L30.8 34 L32.6 34" fill="none" stroke="${K}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 37.6 Q32 39.4 35 37.6" fill="none" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>
+    ${facialPart(s.facial, H)}
+    ${hair.front}
+    ${s.chapeu ? hatPart(s.hat, s.hatCol) : ''}
+    ${acc.face}
+    ${glasses}
+    ${pen}
+  </svg>`;
+}
+
+const pt = (s, size) => `<span class="pt" style="width:${size}px;height:${size}px">${portrait(s)}</span>`;
+const loupe = filled => `<svg viewBox="0 0 24 24" aria-hidden="true" style="opacity:${filled ? 1 : .3}"><circle cx="10" cy="10" r="6.5" fill="${filled ? 'currentColor' : 'none'}" fill-opacity=".35" stroke="currentColor" stroke-width="2.4"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+
+/* ================= history, mastery, adaptive difficulty ================= */
+const stats = store.get('semalibi:v1:stats', {solved:0});
+const hist = store.get('semalibi:v1:hist', []);
+const saveHist = () => store.set('semalibi:v1:hist', hist);
+const lessonsSeen = () => store.get('semalibi:v1:licoes', []);
+function markLesson(id){ const s = lessonsSeen(); if(!s.includes(id)){ s.push(id); store.set('semalibi:v1:licoes', s); } }
+const MASTER = 3;
+function mastery(){
+  const m = {}; TEC_ORDEM.forEach(t => m[t] = 0);
+  hist.forEach(h => { if(!h.hints) (h.techs || []).forEach(t => { if(t in m) m[t]++; }); });
+  return m;
+}
+// -1: more support clues, 0: same as everyone, +1: fewer clues. Fixed for the whole day once chosen.
+function computeAdj(){
+  if(!settings.adapt) return 0;
+  const recent = hist.filter(h => h.kind === 'dia').slice(-6);
+  if(recent.length < 4) return 0;
+  const avgH = recent.reduce((s,h) => s + h.hints, 0) / recent.length;
+  const avgW = recent.reduce((s,h) => s + h.wrong, 0) / recent.length;
+  if(avgH === 0 && avgW <= 0.5) return 1;
+  if(avgH >= 2) return -1;
+  return 0;
+}
+
+/* ================= case specs: a day's three cases, or a friend's challenge ================= */
+function daySpecs(k, adj){
+  const temas = shuffle(rngFrom(`${k}|temas`), TEMAS).slice(0,3);
+  const techs = AGENDA[weekdayOf(k)].filter(t => t !== 'eliminacao');
+  const d = fromKey(k), base = `${pad(d.getDate())}${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`;
+  return LEVELS.map((L, i) => ({id:`${k}|${i}|${adj}`, seed:`${k}|${i}`, i, level:L, tema:temas[i], techs, dateKey:k, adj, proc:`${base} · ${L.roman}`}));
+}
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function toB62(bytes){ let n = 1n; for(const b of bytes) n = n * 256n + BigInt(b); let s = ''; while(n > 0n){ s = B62[Number(n % 62n)] + s; n /= 62n; } return s; }
+function fromB62(str){ let n = 0n; for(const ch of str){ const v = B62.indexOf(ch); if(v < 0) throw new Error('code'); n = n * 62n + BigInt(v); } const out = []; while(n > 0n){ out.unshift(Number(n % 256n)); n /= 256n; } if(out[0] !== 1) throw new Error('code'); return new Uint8Array(out.slice(1)); }
+const cleanName = s => String(s || '').replace(/[^\p{L}\p{M} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const encodeChallenge = p => toB62(new TextEncoder().encode(JSON.stringify(p)));
+function decodeChallenge(code){
+  try{
+    const p = JSON.parse(new TextDecoder().decode(fromB62(code)));
+    if(!p || !Array.isArray(p.n) || p.n.length < 3 || p.n.length > 5) return null;
+    const names = p.n.map(x => ({nome: cleanName(x[0]), g: x[1] ? 'm' : 'f'}));
+    if(names.some(x => !x.nome) || new Set(names.map(x => x.nome.toLowerCase())).size !== names.length) return null;
+    return {names, t: Math.abs(p.t | 0) % TEMAS.length, s: String(p.s || '0').slice(0, 16), de: cleanName(p.de)};
+  }catch(e){ return null; }
+}
+function challengeSpec(code, p){
+  const i = p.names.length - 3, L = LEVELS[i];
+  return {id:`desafio|${code}`, seed:`desafio|${code}`, i, level:L, tema:TEMAS[p.t], techs:[[],['pares'],['condicional','ouou']][i], names:p.names, adj:0, proc:`${tr('Desafio','Desafio')} · ${L.roman}`};
+}
+
+/* ================= case generation ================= */
+const baseCache = {}, fullCache = {}, pathCache = {};
+function getBase(spec){
+  if(baseCache[spec.seed]) return baseCache[spec.seed];
+  const L = spec.level, n = L.n, r = rngFrom(`${spec.seed}|base`), tema = spec.tema;
+  const used = new Set();
+  if(spec.dateKey) for(let j=0;j<spec.i;j++) getBase(daySpecs(spec.dateKey, 0)[j]).sus.forEach(x => x.nome.split(' ').forEach(w => used.add(w)));
+  if(spec.names) spec.names.forEach(x => x.nome.split(' ').forEach(w => used.add(w)));
+  const profs = shuffle(r, [...shuffle(r, tema.prof).slice(0, Math.min(3, n)), ...shuffle(r, PROF_GERAIS)].slice(0, n));
+  const manias = shuffle(r, MANIAS).slice(0, n);
+  const sus = profs.map((p,k) => makeSuspect(r, p, manias[k], used, spec.names ? spec.names[k] : null));
+  let arm; do {
+    const own = shuffle(r, tema.armas).slice(0, 1 + Math.floor(r()*Math.min(2, tema.armas.length)));
+    arm = shuffle(r, [...own, ...shuffle(r, ARMAS_GERAIS).slice(0, n - own.length)]);
+  } while(new Set(arm.map(a=>a.peso)).size < 2);
+  arm = arm.map(w => makeWeapon(r, w));
+  let loc; do { loc = shuffle(r, tema.locais).slice(0,n); } while(new Set(loc.map(a=>a.tipo)).size < 2);
+  const sol = { W: shuffle(r, range(n)), L: shuffle(r, range(n)), m: Math.floor(r()*n) };
+  const c = { i:spec.i, n, level:L, tema, sus, arm, loc, sol,
+    cen:pick(r,tema.lugares), vit:makeVictim(r, tema, used), ev:pick(r,tema.eventos), mot:pick(r,MOTIVOS), remate:pick(r,REMATES),
+    proc:spec.proc, spec };
+  return baseCache[spec.seed] = c;
+}
+
+function traitDefs(c){
+  const out = [];
+  const add = (phrase, f) => { const s = new Set(); c.sus.forEach((x,i)=>{ if(f(x)) s.add(i); }); out.push({phrase, set:s}); };
+  OLHOS.forEach(o => { add(`tem olhos ${o}`, x=>x.olhos===o); add(`não tem olhos ${o}`, x=>x.olhos!==o); });
+  add('usa óculos', x=>x.oculos); add('não usa óculos', x=>!x.oculos);
+  add('escreve com a mão esquerda', x=>x.mao==='esquerda'); add('escreve com a mão direita', x=>x.mao==='direita');
+  add('usa chapéu', x=>x.chapeu); add('não usa chapéu', x=>!x.chapeu);
+  return out.filter(t => t.set.size >= 2 && t.set.size < c.n);
+}
+
+// Every clue is a predicate over a full world: W[s]=weapon, L[s]=place, IW[w]=holder, IL[l]=occupant, M=culprit.
+function candidates(c){
+  const {n, sus, arm, loc, sol:S} = c, IWs = inv(S.W), ILs = inv(S.L), m = S.m, lv = c.i;
+  const T = a => a[lv];
+  const out = [];
+  const add = (type, kind, text, f, wt) => out.push({type, kind, text, f, wt});
+  const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
+  const setOf = (arr, test) => new Set(arr.map((x,idx)=> test(x) ? idx : -1).filter(x=>x>=0));
+  const traits = traitDefs(c);
+
+  for(const i of range(n)) for(const j of range(n)) if(S.W[i] !== j)
+    add('negSW','pista',`${cap(sN(i))} não tinha ${aN(j)}.`, (W)=>W[i]!==j, T([3,1.4,0.8]));
+  for(const i of range(n)) for(const k of range(n)) if(S.L[i] !== k)
+    add('negSL','pista',`${cap(sN(i))} não esteve ${lE(k)}.`, (W,L)=>L[i]!==k, T([3,1.4,0.8]));
+  for(const j of range(n)) for(const k of range(n)){
+    if(S.L[IWs[j]] === k) add('posWL','pista',`${cap(aN(j))} estava ${lE(k)}.`, (W,L,IW)=>L[IW[j]]===k, T([1.2,0.8,0.5]));
+    else add('negWL','pista',`${cap(aN(j))} não estava ${lE(k)}.`, (W,L,IW)=>L[IW[j]]!==k, T([2,1.4,1]));
+  }
+  for(const k of range(n)){ const occ = ILs[k];
+    traits.forEach(t => { if(t.set.has(occ)){ const s = t.set; add('trL','pista',`Quem esteve ${lE(k)} ${t.phrase}.`, (W,L,IW,IL)=>s.has(IL[k]), T([0.4,1.6,2.6])); } }); }
+  for(const j of range(n)){ const h = IWs[j];
+    traits.forEach(t => { if(t.set.has(h)){ const s = t.set; add('trW','pista',`Quem tinha ${aN(j)} ${t.phrase}.`, (W,L,IW)=>s.has(IW[j]), T([0.4,1.6,2.6])); } }); }
+  const pesoSet = p => setOf(arm, a=>a.peso===p);
+  const tipoSet = t => setOf(loc, x=>x.tipo===t);
+  for(const i of range(n)){ const p = arm[S.W[i]].peso, s = pesoSet(p);
+    if(s.size >= 2) add('pSW','pista',`${cap(sN(i))} tinha uma arma ${p}.`, (W)=>s.has(W[i]), T([0.6,1.4,2.2])); }
+  for(const i of range(n)){ const t = loc[S.L[i]].tipo, s = tipoSet(t);
+    if(s.size >= 2) add('tSL','pista',`${cap(sN(i))} esteve ${TIPO[t]}.`, (W,L)=>s.has(L[i]), T([0.6,1.4,2.2])); }
+  for(const j of range(n)){ const t = loc[S.L[IWs[j]]].tipo, s = tipoSet(t);
+    if(s.size >= 2) add('tWL','pista',`${cap(aN(j))} estava ${TIPO[t]}.`, (W,L,IW)=>s.has(L[IW[j]]), T([0.6,1.4,2.2])); }
+  for(const k of range(n)){ const p = arm[S.W[ILs[k]]].peso, s = pesoSet(p);
+    if(s.size >= 2) add('pLW','pista',`A arma que estava ${lE(k)} era ${p}.`, (W,L,IW,IL)=>s.has(W[IL[k]]), T([0.6,1.4,2.2])); }
+
+  const mk = S.L[m], mw = S.W[m];
+  add('cL','crime',`O corpo foi encontrado ${lE(mk)}.`, (W,L,IW,IL,M)=>L[M]===mk, 1);
+  { const t = loc[mk].tipo, s = tipoSet(t); if(s.size >= 2) add('cT','crime',`O crime aconteceu ${TIPO[t]}.`, (W,L,IW,IL,M)=>s.has(L[M]), 1.2); }
+  { const f = arm[mw].ferida, s = setOf(arm, a=>a.ferida===f); if(s.size < n) add('cF','crime', FERIDA[f], (W,L,IW,IL,M)=>s.has(W[M]), s.size===1 ? 0.6 : 1.3); }
+  { const p = arm[mw].peso, s = pesoSet(p); if(s.size >= 2) add('cP','crime',`A arma do crime era ${p}.`, (W,L,IW,IL,M)=>s.has(W[M]), 1); }
+  traits.forEach(t => { if(t.set.has(m)){ const s = t.set; add('cS','crime',`Uma testemunha garante que o culpado ${t.phrase}.`, (W,L,IW,IL,M)=>s.has(M), 1); } });
+  return out;
+}
+
+const spaceCache = {};
+function space(n){
+  if(spaceCache[n]) return spaceCache[n];
+  const P = []; const a = range(n);
+  const rec = k => { if(k===n){ P.push(a.slice()); return; } for(let i=k;i<n;i++){ [a[k],a[i]]=[a[i],a[k]]; rec(k+1); [a[k],a[i]]=[a[i],a[k]]; } };
+  rec(0);
+  return spaceCache[n] = {P, PI:P.map(inv)};
+}
+
+
+// Clues for the technique of the day. Each is true in the solution.
+function extraCandidates(c, techs){
+  const {n, sus, arm, loc, sol:S} = c, out = [];
+  const add = (type, text, f) => out.push({type, kind:'pista', text, f, wt:3, feat:true});
+  const sN = i => sus[i].nome, aN = j => arm[j].nome, lE = k => loc[k].em;
+  const fem = (a,b) => sus[a].g==='f' && sus[b].g==='f';
+  if(techs.includes('condicional')){
+    for(const i of range(n)) for(const k of range(n)) for(const j of range(n)){
+      if(S.L[i]!==k || S.W[i]===j) add('condicional', `Se ${sN(i)} esteve ${lE(k)}, então tinha ${aN(j)}.`, (W,L)=> L[i]!==k || W[i]===j);
+      if(S.W[i]!==j || S.L[i]!==k) add('condicional', `Se ${sN(i)} tinha ${aN(j)}, então não esteve ${lE(k)}.`, (W,L)=> W[i]!==j || L[i]!==k);
+    }
+  }
+  if(techs.includes('ouou')){
+    const IL = inv(S.L), IW = inv(S.W);
+    for(const i of range(n)) for(const j of range(n)) for(const k of range(n))
+      if((S.W[i]===j) !== (S.L[i]===k)) add('ouou', `Ou ${sN(i)} tinha ${aN(j)}, ou esteve ${lE(k)}, mas não as duas coisas.`, (W,L)=> (W[i]===j) !== (L[i]===k));
+    for(const a of range(n)) for(const b of range(n)) if(a < b){
+      for(const k of range(n)) if(IL[k]===a || IL[k]===b) add('ouou', `Ou ${sN(a)} ou ${sN(b)} esteve ${lE(k)}.`, (W,L,IWx,ILx)=> ILx[k]===a || ILx[k]===b);
+      for(const j of range(n)) if(IW[j]===a || IW[j]===b) add('ouou', `Ou ${sN(a)} ou ${sN(b)} tinha ${aN(j)}.`, (W,L,IWx)=> IWx[j]===a || IWx[j]===b);
+    }
+  }
+  if(techs.includes('pares')){
+    const tipoOf = k => loc[k].tipo, pesoOf = j => arm[j].peso;
+    for(const a of range(n)) for(const b of range(n)) if(a < b){
+      const amb = fem(a,b) ? 'ambas' : 'ambos', um = fem(a,b) ? 'uma' : 'um', outro = fem(a,b) ? 'outra' : 'outro';
+      const ta = tipoOf(S.L[a]), tb = tipoOf(S.L[b]);
+      if(ta === tb) add('pares', `${sN(a)} e ${sN(b)} estiveram ${amb} ${TIPO[ta]}.`, (W,L)=> tipoOf(L[a])===ta && tipoOf(L[b])===ta);
+      else add('pares', `${sN(a)} e ${sN(b)} estiveram em sítios diferentes: ${um} dentro de portas, ${outro} ao ar livre.`, (W,L)=> tipoOf(L[a]) !== tipoOf(L[b]));
+      const pa = pesoOf(S.W[a]), pb = pesoOf(S.W[b]);
+      if(pa === pb) add('pares', `${sN(a)} e ${sN(b)} tinham ${amb} armas ${pa}s.`, (W)=> pesoOf(W[a])===pa && pesoOf(W[b])===pa);
+      else add('pares', `Só ${um} de entre ${sN(a)} e ${sN(b)} tinha uma arma pesada.`, (W)=> (pesoOf(W[a])==='pesada') !== (pesoOf(W[b])==='pesada'));
+    }
+  }
+  return out;
+}
+
+// One sentence per suspect: innocents tell the truth, the culprit lies.
+function makeTestimonies(c, r){
+  const {n, sus, arm, loc, sol:S} = c, IWs = inv(S.W), ILs = inv(S.L), out = [];
+  const who = o => cap((sus[o].g==='f' ? 'a ' : 'o ') + sus[o].curto);
+  for(const i of range(n)){
+    const facts = [];
+    for(const k of range(n)){ facts.push([`Estive ${loc[k].em}.`, (W,L)=> L[i]===k]); facts.push([`Não estive ${loc[k].em}.`, (W,L)=> L[i]!==k]); }
+    for(const j of range(n)){ facts.push([`Tinha ${arm[j].nome}.`, (W)=> W[i]===j]); facts.push([`Não tinha ${arm[j].nome}.`, (W)=> W[i]!==j]); }
+    for(const o of range(n)) if(o !== i){
+      for(const k of range(n)) facts.push([`${who(o)} esteve ${loc[k].em}.`, (W,L)=> L[o]===k]);
+      for(const j of range(n)) facts.push([`${who(o)} não tinha ${arm[j].nome}.`, (W)=> W[o]!==j]);
+    }
+    const honest = i !== S.m;
+    const ok = facts.filter(([, f]) => f(S.W, S.L, IWs, ILs, S.m) === honest);
+    const [text, f] = pick(r, ok);
+    out.push({type:'testemunho', kind:'testemunho', who:i, text, forced:true,
+      f:(W,L,IW,IL,M)=> (M === i) ? !f(W,L,IW,IL,M) : f(W,L,IW,IL,M)});
+  }
+  return out;
+}
+
+
+// Builds a clue set with exactly one consistent world, then trims redundant clues (more trimming = harder).
+// Testimonies and a few clues of the day's technique are kept on purpose.
+const TRIMS = {'-1':[0.1, 0.4, 0.7], '0':[0.35, 0.75, 1], '1':[0.8, 1, 1]};
+function getFull(spec){
+  if(fullCache[spec.id]) return fullCache[spec.id];
+  const c = getBase(spec), n = c.n, i = spec.i, r = rngFrom(`${spec.seed}|clues`);
+  const {P, PI} = space(n), np = P.length, total = np*np*n;
+  const test = (f, idx) => { const m = idx % n, q = (idx / n) | 0, b = q % np, a = (q / np) | 0; return f(P[a], P[b], PI[a], PI[b], m); };
+  const techs = spec.techs;
+  const testis = techs.includes('testemunhos') ? makeTestimonies(c, r) : [];
+  const extras = shuffle(r, extraCandidates(c, techs));
+  const alive = new Int32Array(total); for(let t=0;t<total;t++) alive[t]=t;
+  let len = total; const chosen = [];
+  const apply = cl => { let nl = 0; for(let t=0;t<len;t++){ if(test(cl.f, alive[t])) alive[nl++] = alive[t]; } const gained = nl < len; len = nl; return gained; };
+  testis.forEach(cl => { apply(cl); chosen.push(cl); });
+  const want = [1,2,3][i] + (spec.adj > 0 ? 1 : 0); let got = 0;
+  for(const cl of extras){ if(got >= want || len === 1) break; if(apply(cl)){ cl.forced = true; chosen.push(cl); got++; } }
+  const order = [...candidates(c), ...extras.filter(x => !x.forced).map(x => (x.wt = 1, x))].map(cl => ({cl, key: Math.pow(r(), 1/cl.wt)})).sort((x,y)=>y.key-x.key).map(x=>x.cl);
+  for(const cl of order){ if(len === 1) break; if(apply(cl)) chosen.push(cl); }
+  const count = list => { let cnt = 0; outer: for(let idx=0; idx<total; idx++){ for(const cl of list) if(!test(cl.f, idx)) continue outer; if(++cnt > 1) return cnt; } return cnt; };
+  const trim = TRIMS[String(spec.adj || 0)][i];
+  let list = chosen.slice();
+  for(const cl of shuffle(r, list)){
+    if(cl.forced || r() > trim) continue;
+    const without = list.filter(x => x !== cl);
+    if(count(without) === 1) list = without;
+  }
+  const pistas = shuffle(r, list.filter(x => x.kind === 'pista'));
+  const crime = list.filter(x => x.kind === 'crime');
+  const test2 = list.filter(x => x.kind === 'testemunho').sort((a,b) => a.who - b.who);
+  pistas.forEach((p,k) => p.label = `Pista ${k+1}`);
+  crime.forEach(p => p.label = tr('Relatório da polícia','Relatório da polícia'));
+  test2.forEach(p => p.label = `${tr('Testemunho de','Depoimento de')} ${c.sus[p.who].curto}`);
+  return fullCache[spec.id] = {...c, techs, _list:list, _count:count, pistas, crime, test:test2};
+}
+
+// Rebuilds a plausible line of reasoning: at each step, the smallest group of clues (1 to 3) that,
+// with what the grid already shows, rules out the most.
+function computePath(spec){
+  if(pathCache[spec.id]) return pathCache[spec.id];
+  const c = getFull(spec), n = c.n, {P, PI} = space(n), np = P.length, total = np*np*n;
+  const clues = [...c.crime, ...c.test, ...c.pistas];
+  const dec = idx => { const m = idx % n, q = (idx / n) | 0; return [ (q / np) | 0, q % np, m ]; };
+  const masks = clues.map(cl => { const mk = new Uint8Array(total); for(let idx=0; idx<total; idx++){ const [a,b,m] = dec(idx); mk[idx] = cl.f(P[a], P[b], PI[a], PI[b], m) ? 1 : 0; } return mk; });
+  const bits = x => { let k = 0; while(x){ x &= x-1; k++; } return k; };
+  const FULL = (1<<n) - 1;
+  let pW = Array(n).fill(FULL), pL = Array(n).fill(FULL), pM = FULL;
+  const size = (W,L,M) => W.reduce((s,x)=>s+bits(x),0) + L.reduce((s,x)=>s+bits(x),0) + bits(M);
+  const project = (alive, keep) => { const W = Array(n).fill(0), L = Array(n).fill(0); let M = 0;
+    for(const idx of alive){ if(keep && !keep(idx)) continue; const [a,b,m] = dec(idx); M |= 1<<m; const w = P[a], l = P[b]; for(let s=0;s<n;s++){ W[s] |= 1<<w[s]; L[s] |= 1<<l[s]; } }
+    return {W, L, M}; };
+  const combos = k => { const out = []; const rec = (start, acc) => { if(acc.length === k){ out.push(acc.slice()); return; } for(let x = start; x < clues.length; x++){ acc.push(x); rec(x+1, acc); acc.pop(); } }; rec(0, []); return out; };
+  const steps = [];
+  for(let guard = 0; guard < 40 && size(pW,pL,pM) > 2*n+1; guard++){
+    const alive = [];
+    for(let idx=0; idx<total; idx++){ const [a,b,m] = dec(idx); if(!(pM>>m & 1)) continue; const w = P[a], l = P[b]; let ok = true; for(let s=0;s<n && ok;s++) ok = (pW[s]>>w[s] & 1) && (pL[s]>>l[s] & 1); if(ok) alive.push(idx); }
+    const free = project(alive); pW = free.W; pL = free.L; pM = free.M;
+    const now = size(pW,pL,pM); if(now <= 2*n+1) break;
+    let best = null;
+    for(let k = 1; k <= 3 && !best; k++){
+      for(const set of combos(k)){
+        const pr = project(alive, idx => set.every(ci => masks[ci][idx]));
+        const gain = now - size(pr.W, pr.L, pr.M);
+        if(gain > 0 && (!best || gain > best.gain)) best = {...pr, gain, labels: [...new Set(set.map(ci => clues[ci].label))]};
+      }
+    }
+    if(!best){ const pr = project(alive, idx => masks.every(mk => mk[idx])); best = {...pr, gain: now - size(pr.W, pr.L, pr.M), labels:[tr('Todas as pistas juntas','Todas as pistas juntas')]}; }
+    const facts = [];
+    for(let s=0;s<n;s++){
+      if(bits(pW[s]) > 1 && bits(best.W[s]) === 1) facts.push(`${c.sus[s].curto} tinha ${c.arm[Math.log2(best.W[s])].nome}`);
+      if(bits(pL[s]) > 1 && bits(best.L[s]) === 1) facts.push(`${c.sus[s].curto} esteve ${c.loc[Math.log2(best.L[s])].em}`);
+    }
+    if(bits(pM) > 1 && bits(best.M) === 1) facts.push(`o culpado é ${c.sus[Math.log2(best.M)].curto}`);
+    steps.push({labels: best.labels, facts, gain: best.gain});
+    pW = best.W; pL = best.L; pM = best.M;
+  }
+  const essential = [...new Set(c._list.filter(cl => c._count(c._list.filter(x => x !== cl)) !== 1).map(cl => cl.label))];
+  return pathCache[spec.id] = {steps, essential};
+}
+
+/* ================= saved progress per day or challenge ================= */
+const blankCase = () => ({grid:{}, struck:[], notes:'', solved:false, hints:0, wrong:0, hinted:[], opened:false, pick:{}});
+const ctxCache = {};
+function dayCtx(k){
+  const id = 'dia:' + k; if(ctxCache[id]) return ctxCache[id];
+  const storeKey = `semalibi:v3:${k}`;
+  let prog = store.get(storeKey, null);
+  if(!prog || !Array.isArray(prog.cases)) prog = {cases: LEVELS.map(blankCase)};
+  if(prog.adj === undefined){ prog.adj = k === TODAY ? computeAdj() : 0; if(prog.adj) store.set(storeKey, prog); }
+  return ctxCache[id] = {kind:'dia', key:k, storeKey, prog, specs: daySpecs(k, prog.adj)};
+}
+function challengeCtx(code){
+  const id = 'desafio:' + code; if(ctxCache[id]) return ctxCache[id];
+  const p = decodeChallenge(code); if(!p) return null;
+  const storeKey = `semalibi:v3:desafio:${code}`;
+  let prog = store.get(storeKey, null);
+  if(!prog || !Array.isArray(prog.cases)) prog = {cases:[blankCase()]};
+  return ctxCache[id] = {kind:'desafio', key:code, storeKey, prog, specs:[challengeSpec(code, p)], from:p.de};
+}
+const saveCtx = ctx => store.set(ctx.storeKey, ctx.prog);
+const caseHref = (ctx, i) => ctx.kind === 'desafio' ? `#desafio-${ctx.key}` : (ctx.key === TODAY ? `#caso-${i+1}` : `#dia-${ctx.key}-caso-${i+1}`);
+const ctxHome = ctx => ctx.kind === 'dia' && ctx.key !== TODAY ? `#dia-${ctx.key}` : '#';
+
+/* ================= views ================= */
+const app = $('app');
+const canPrint = window.self === window.top;
+let cur = null, viewCtx = null, speaking = false;
+const msgs = {};
+const setApp = html => { app.innerHTML = brify(html); };
+const curSpec = () => cur.ctx.specs[cur.idx];
+const curCase = () => getFull(curSpec());
+const curSt = () => cur.ctx.prog.cases[cur.idx];
+const toTop = () => window.scrollTo(0,0);
+const msg = (id, text, err) => { const el = $(id); if(el){ el.textContent = brify(text); el.classList.toggle('err', !!err); } };
+function setMsg(id, key, text, err){ msgs[key] = text; msg(id, text, err); }
+
+function applySettings(){
+  document.documentElement.lang = BR ? 'pt-BR' : 'pt-PT';
+  document.documentElement.classList.toggle('big', !!settings.big);
+  if(settings.noite) document.documentElement.setAttribute('data-modo', 'noite'); else document.documentElement.removeAttribute('data-modo');
+}
+
+function route(){
+  if(speaking && window.speechSynthesis){ speechSynthesis.cancel(); speaking = false; }
+  const h = location.hash || '';
+  let m; cur = null;
+  if((m = /^#caso-([1-3])$/.exec(h))) return openCase(dayCtx(TODAY), +m[1]-1);
+  if((m = /^#dia-(\d{4}-\d{2}-\d{2})-caso-([1-3])$/.exec(h)) && validPast(m[1])) return openCase(dayCtx(m[1]), +m[2]-1);
+  if((m = /^#dia-(\d{4}-\d{2}-\d{2})$/.exec(h)) && validPast(m[1])){ renderDay(dayCtx(m[1])); return toTop(); }
+  if((m = /^#desafio-([0-9A-Za-z]+)$/.exec(h))){ const ctx = challengeCtx(m[1]); if(ctx) return openCase(ctx, 0); renderBadChallenge(); return toTop(); }
+  const pages = {'#escola':renderEscola, '#arquivo':renderArquivo, '#diario':renderDiario, '#desafio':renderDesafio, '#ajustes':renderAjustes};
+  (pages[h] || (() => renderDay(dayCtx(TODAY))))();
+  toTop();
+}
+
+const navLinks = () => `<nav class="links" aria-label="${tr('Mais','Mais')}">
+  <a href="#arquivo">${tr('Arquivo','Arquivo')}</a><a href="#diario">${tr('O meu diário','Meu diário')}</a><a href="#escola">${tr('Escola de detetive','Escola de detetive')}</a>
+  <a href="#desafio">${tr('Desafiar um amigo','Desafiar um amigo')}</a><a href="#ajustes">${tr('Ajustes','Ajustes')}</a></nav>`;
+
+function renderDay(ctx){
+  viewCtx = ctx;
+  const isToday = ctx.key === TODAY, prog = ctx.prog, allDone = prog.cases.every(x => x.solved);
+  const techs = AGENDA[weekdayOf(ctx.key)];
+  const cards = ctx.specs.map((spec, i) => {
+    const c = getBase(spec), st = prog.cases[i];
+    const tag = st.solved ? '' : `<span class="tag">${st.opened ? tr('Em curso','Em andamento') : tr('Novo','Novo')}</span>`;
+    return `<li><a class="cover c${i}" href="${caseHref(ctx, i)}">
+      <span class="no">Caso nº ${c.proc}</span>${tag}
+      <span class="ttl">${c.ev.titulo}</span>
+      <span class="meta">${c.tema.nome} · ${c.n} suspeitos · <span class="lvl" aria-label="dificuldade ${c.level.label}">${[0,1,2].map(k=>loupe(k<=i)).join('')}</span></span>
+      ${st.solved ? `<span class="stamp closed">${tr('Encerrado','Encerrado')}</span>` : ''}</a></li>`;
+  }).join('');
+  const adjNote = isToday && prog.adj ? `<p class="small">${prog.adj > 0
+    ? tr('Dificuldade adaptada a ti: hoje os casos têm menos pistas de apoio.','Dificuldade adaptada a você: hoje os casos têm menos pistas de apoio.')
+    : tr('Dificuldade adaptada a ti: hoje os casos têm mais pistas de apoio.','Dificuldade adaptada a você: hoje os casos têm mais pistas de apoio.')}</p>` : '';
+  setApp(`<div class="wrap">
+    ${isToday ? `<header class="mast">
+      <p class="kicker"><span>Os casos da Inspetora Pimenta</span><span>${dateLabel(ctx.key)}</span></p>
+      <h1 class="logo">Sem Álibi</h1>
+      <p class="tagline">${tr('Três mistérios por dia. Lê as pistas, <b>risca o impossível</b> e só acusa quando tiveres a certeza.','Três mistérios por dia. Leia as pistas, <b>risque o impossível</b> e só acuse quando tiver certeza.')}</p>
+    </header>
+    <button class="breathe-link" id="breatheBtn" type="button"><span class="dot" aria-hidden="true"></span>${tr('Respirar 30 segundos antes de começar','Respirar 30 segundos antes de começar')}</button>`
+    : `<nav class="topbar"><a class="back" href="#arquivo">← Arquivo</a><span class="no">${shortLabel(ctx.key)}</span></nav>
+    <header class="mast"><p class="kicker"><span>Arquivo</span><span>${cap(DIAS[weekdayOf(ctx.key)])}</span></p><h1 class="logo small-logo">${dateLabel(ctx.key)}</h1></header>`}
+    <a class="tech-today" href="#escola"><span class="type">Técnica de ${DIAS[weekdayOf(ctx.key)]}</span><b>${techs.map(t=>TECNICAS[t].nome).join(' · ')}</b><span class="go">Escola de detetive →</span></a>
+    ${adjNote}
+    <ol class="cases">${cards}</ol>
+    ${allDone ? (isToday
+      ? `<p class="done">${tr('<strong>Por hoje está feito.</strong>Os próximos três casos chegam amanhã. Vai dar uma volta, a Inspetora Pimenta também foi.','<strong>Por hoje é isso.</strong>Os próximos três casos chegam amanhã. Vá dar uma volta, a Inspetora Pimenta também foi.')}</p>`
+      : `<p class="done"><strong>${tr('Dia completo.','Dia completo.')}</strong>${tr('Os três casos deste dia estão resolvidos.','Os três casos deste dia estão resolvidos.')}</p>`) : ''}
+    <div class="tools">
+      ${isToday ? `<button class="btn ghost" id="shareBtn" type="button">${tr('Copiar resultado','Copiar resultado')}</button>` : ''}
+      ${canPrint ? `<button class="btn ghost" id="printDay" type="button">${isToday ? tr('Imprimir os casos de hoje','Imprimir os casos de hoje') : tr('Imprimir os casos deste dia','Imprimir os casos deste dia')}</button>` : ''}
+    </div>
+    <p class="msg" id="homeMsg" aria-live="polite"></p>
+    <textarea id="shareBox" class="inp" hidden readonly aria-label="${tr('Resultado para copiar','Resultado para copiar')}"></textarea>
+    ${navLinks()}
+    ${isToday ? `<footer class="foot">
+      <p class="small type">${tr('Casos resolvidos até hoje','Casos resolvidos até hoje')}: ${stats.solved}</p>
+      <p class="small">${tr('Sem anúncios, sem notificações, sem cronómetro. Os casos são gerados no próprio telemóvel e funcionam sem internet.','Sem anúncios, sem notificações, sem cronômetro. Os casos são gerados no próprio celular e funcionam sem internet.')}</p>
+    </footer>` : ''}
+  </div>`);
+}
+
+function openCase(ctx, idx){
+  cur = {ctx, idx};
+  const spec = ctx.specs[idx];
+  if(!fullCache[spec.id]){
+    setApp(`<p class="loading">${tr('A preparar o processo…','Preparando o processo…')}</p>`);
+    setTimeout(() => { getFull(spec); if(cur && cur.ctx === ctx && cur.idx === idx) renderCase(); }, 30);
+  } else renderCase();
+  toTop();
+}
+
+function traitChips(s){
+  return `<div class="traits">
+    <span class="trait"><i style="background:${IRIS[s.olhos]}"></i>olhos ${s.olhos}</span>
+    <span class="trait">${s.oculos ? 'usa óculos' : 'sem óculos'}</span>
+    <span class="trait">${s.chapeu ? 'usa chapéu' : 'sem chapéu'}</span>
+    <span class="trait">✎ mão ${s.mao}</span></div>`;
+}
+function caseIntro(c){
+  return `${c.vit.nome}, ${c.vit.papel}, foi encontrad${c.vit.g==='f'?'a':'o'} sem vida ${c.ev.frase}, ${c.cen.em}, ${c.cen.ds}. Estavam lá ${NUM[c.n]} pessoas. Cada uma tinha consigo um objeto diferente e estava num sítio diferente. Só uma delas é culpada.`;
+}
+function lessonHTML(id, o = {}){
+  const t = TECNICAS[id];
+  const label = o.fresh ? `${tr('Nova técnica','Nova técnica')} · ${t.nome}` : (o.today ? `Hoje · ${t.nome}` : t.nome);
+  return `<section class="sheet lesson${o.fresh ? ' new' : ''}">
+    <div class="lesson-h"><p class="lbl${o.fresh || o.today ? ' pink' : ''}">${label}</p>${o.status ? `<span class="small type">${o.status}</span>` : ''}</div>
+    <p>${t.resumo}</p>
+    <ol class="ex">${t.exemplo.map(x=>`<li>${x}</li>`).join('')}</ol>
+    ${o.fresh ? `<div class="tools"><button class="btn" type="button" data-lesson="${id}">${tr('Percebi','Entendi')}</button></div>` : ''}
+  </section>`;
+}
+
+function renderCase(){
+  const ctx = cur.ctx, idx = cur.idx, spec = curSpec(), c = getFull(spec), st = curSt();
+  const firstVisit = !st.opened;
+  if(firstVisit){ st.opened = true; saveCtx(ctx); }
+  const n = c.n, seen = lessonsSeen();
+  const fresh = [...(seen.includes('eliminacao') ? [] : ['eliminacao']), ...c.techs.filter(t => !seen.includes(t))];
+  const canSay = 'speechSynthesis' in window;
+  const label = ctx.kind === 'desafio' ? (ctx.from ? `${tr('Desafio de','Desafio de')} ${ctx.from}` : tr('Desafio','Desafio')) : `Caso nº ${c.proc}`;
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="${ctxHome(ctx)}">← Casos</a><span class="no">${label}</span></nav>
+    ${fresh.map(id => lessonHTML(id, {fresh:true})).join('')}
+    <header class="hero c${spec.i}">
+      <span class="no">${c.tema.nome} · ${c.level.label}${c.techs.length ? ' · ' + c.techs.map(t=>TECNICAS[t].curto).join(', ') : ''}</span>
+      <h1>${c.ev.titulo}</h1>
+      <p>${caseIntro(c)}</p>
+      ${canSay ? `<button class="say" id="sayBtn" type="button">${speaking ? '⏹ Parar a leitura' : '🔊 Ouvir o caso'}</button>` : ''}
+      <div class="memo">
+        <p class="lbl pink">Relatório da polícia</p>
+        <ul>${c.crime.length ? c.crime.map(t=>`<li>${esc(t.text)}</li>`).join('') : `<li>${tr('Nada de conclusivo. Desta vez, os testemunhos vão ter de falar.','Nada conclusivo. Desta vez, os depoimentos vão ter que falar.')}</li>`}</ul>
+      </div>
+    </header>
+
+    <details class="sheet dossier" ${firstVisit ? 'open' : ''}>
+      <summary><p class="lbl">Ficha dos envolvidos</p><span class="tgl"></span></summary>
+      <p class="sub">Suspeitos</p>
+      <ul class="suspects">${c.sus.map(s=>`<li class="suspect">${pt(s,64)}<div><div class="nm">${cap(s.nome)}</div><div class="ds">${s.ds}</div>${traitChips(s)}</div></li>`).join('')}</ul>
+      <p class="sub">Armas</p>
+      <ul class="things">${c.arm.map(a=>`<li class="thing"><span class="ic" aria-hidden="true">${a.ic}</span><div><div class="nm">${cap(a.nome)}</div><div class="tr">${a.peso} · ${FERIDA_CURTA[a.ferida]}</div></div></li>`).join('')}</ul>
+      <p class="sub">Locais</p>
+      <ul class="things">${c.loc.map(l=>`<li class="thing loc"><span class="ic" aria-hidden="true">${l.ic}</span><div><div class="nm">${cap(l.nome)}</div><div class="tr">${TIPO[l.tipo]}</div></div></li>`).join('')}</ul>
+    </details>
+
+    ${c.test.length ? `<section class="sheet">
+      <p class="lbl pink">${tr('Testemunhos','Depoimentos')}</p>
+      <p class="help">Os inocentes dizem a verdade. O culpado mente.</p>
+      <ul class="testis">${c.test.map(t=>`<li class="testi">${pt(c.sus[t.who],48)}<div><div class="who">${c.sus[t.who].curto}</div><q>${esc(t.text)}</q></div></li>`).join('')}</ul>
+    </section>` : ''}
+
+    <section class="sheet">
+      <p class="lbl">Pistas</p>
+      <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${esc(p.text)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}</span></button></li>`).join('')}</ol>
+      <p class="help">${tr('Toca numa pista para a riscar quando já a usaste.','Toque numa pista para riscá-la depois de usar.')}</p>
+    </section>
+
+    <section class="sheet">
+      <p class="lbl">${tr('Grelha de dedução','Grade de dedução')}</p>
+      <p class="help">Um toque marca × (impossível), outro marca a bola rosa (certo), outro limpa.</p>
+      <div class="legend">${c.arm.map(a=>`<span>${a.ic} ${a.curto}</span>`).join('')}${c.loc.map(l=>`<span>${l.ic} ${l.curto}</span>`).join('')}</div>
+      <div class="grid-scroll" id="gridBox" style="--cs:clamp(24px, calc((min(100vw, 660px) - 160px) / ${2*n}), 42px)">${gridHTML(c, st)}</div>
+      <div class="tools">
+        ${st.solved ? '' : `<button class="btn ghost" id="hintBtn" type="button">Pedir ajuda</button>
+        <button class="btn ghost" id="clearBtn" type="button">${tr('Limpar grelha','Limpar grade')}</button>`}
+        ${canPrint ? '<button class="btn ghost" id="printCase" type="button">Imprimir este caso</button>' : ''}
+      </div>
+      ${st.solved ? '' : `<p class="msg" id="gridMsg" aria-live="polite">${esc(msgs['g'+spec.id] || '')}</p>`}
+    </section>
+
+    ${st.solved ? verdictHTML(c, st) + `<div id="reflectBox">${reflectHTML(c, st)}</div>` : accuseHTML(c, st)}
+
+    <section class="sheet">
+      <p class="lbl">Caderno</p>
+      <label class="help" for="notes">${tr('Escreve aqui as tuas hipóteses. Pensar por escrito ajuda a ver o que falta.','Escreva aqui suas hipóteses. Pensar por escrito ajuda a ver o que falta.')}</label>
+      <textarea id="notes" spellcheck="false" placeholder="Se ${c.sus[0].curto} esteve ${c.loc[0].em}, então…">${esc(st.notes || '')}</textarea>
+    </section>
+  </div>`);
+  if(st.solved && st.reflect && !pathCache[spec.id]) schedulePath(spec);
+}
+
+function gridHTML(c, st){
+  const n = c.n, g = st.grid, hinted = new Set(st.hinted || []);
+  const label = key => { const [b,x,y] = key.split('-');
+    if(b==='A') return `${c.sus[+x].curto} e ${c.arm[+y].curto}`;
+    if(b==='B') return `${c.sus[+x].curto} e ${c.loc[+y].curto}`;
+    return `${c.loc[+x].curto} e ${c.arm[+y].curto}`; };
+  const cell = (key, cls) => { const v = g[key] || 0;
+    return `<td class="${cls}"><button type="button" class="cell v${v}${hinted.has(key)?' hinted':''}" data-k="${key}" aria-label="${label(key)}: ${['vazio','impossível','certo'][v]}">${v===1?'×':''}</button></td>`; };
+  const edge = x => (x===0 ? 'bl ' : '');
+  let h = '<table class="grid"><thead><tr><th></th>';
+  c.arm.forEach(a=> h += `<th scope="col" class="colh" title="${a.curto}" aria-label="${a.curto}">${a.ic}</th>`);
+  c.loc.forEach(l=> h += `<th scope="col" class="colh" title="${l.curto}" aria-label="${l.curto}">${l.ic}</th>`);
+  h += '</tr></thead><tbody>';
+  c.sus.forEach((s,i)=>{
+    h += `<tr class="${i===0?'bt':''} ${i===n-1?'bb':''}"><th scope="row" class="rowh">${s.curto}</th>`;
+    for(let j=0;j<n;j++) h += cell(`A-${i}-${j}`, edge(j));
+    for(let k=0;k<n;k++) h += cell(`B-${i}-${k}`, edge(k) + (k===n-1?'br':''));
+    h += '</tr>';
+  });
+  c.loc.forEach((l,k)=>{
+    h += `<tr class="${k===n-1?'bb':''}"><th scope="row" class="rowh ic" title="${l.curto}" aria-label="${l.curto}">${l.ic}</th>`;
+    for(let j=0;j<n;j++) h += cell(`C-${k}-${j}`, edge(j) + (j===n-1?'br':''));
+    h += `<td colspan="${n}" class="void"></td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+function accuseHTML(c, st){
+  const p = st.pick || {};
+  const group = (key, q, items, inner, plain) => `<div class="acc-group"><span class="q">${q}</span><div class="chips">${items.map((it,idx)=>`<button type="button" class="chip${plain?' plain':''}" data-pick="${key}" data-v="${idx}" aria-pressed="${p[key]===idx}">${inner(it)}</button>`).join('')}</div></div>`;
+  return `<section class="sheet">
+    <p class="lbl pink">Acusação</p>
+    ${group('s','Quem?', c.sus, s=>`${pt(s,28)}${s.curto}`)}
+    ${group('w','Com quê?', c.arm, a=>`<span class="em" aria-hidden="true">${a.ic}</span>${a.curto}`)}
+    ${group('l','Onde?', c.loc, l=>`<span class="em" aria-hidden="true">${l.ic}</span>${l.curto}`)}
+    <div class="tools"><button class="btn" id="accuseBtn" type="button" ${[p.s,p.w,p.l].some(v=>v===undefined)?'disabled':''}>Acusar</button></div>
+    <p class="msg" id="accMsg" aria-live="polite">${esc(msgs['a'+c.spec.id] || '')}</p>
+  </section>`;
+}
+
+function verdictHTML(c, st){
+  const S = c.sol, m = S.m, ctx = cur.ctx;
+  const pl = (k, one, many) => `${k} ${k===1?one:many}`;
+  const next = ctx.kind === 'dia' ? ctx.prog.cases.findIndex((x,k) => !x.solved && k !== cur.idx) : -1;
+  const actions = ctx.kind === 'desafio'
+    ? `<a class="btn" href="#desafio">${tr('Criar um desafio para alguém','Criar um desafio para alguém')}</a><a class="btn ghost" href="#">${tr('Ir para os casos de hoje','Ir para os casos de hoje')}</a>`
+    : `${next >= 0 ? `<a class="btn" href="${caseHref(ctx, next)}">${tr('Abrir o caso seguinte','Abrir o próximo caso')}</a>` : ''}<a class="btn ghost" href="${ctxHome(ctx)}">${tr('Voltar aos casos','Voltar aos casos')}</a>`;
+  return `<section class="sheet verdict">
+    <div class="culprit">${pt(c.sus[m],132)}<span class="stamp big">Culpado</span></div>
+    <p class="vmain">Foi ${c.sus[m].nome}, com ${c.arm[S.W[m]].nome}, ${c.loc[S.L[m]].em}.</p>
+    <p>${tr('Fê-lo','Fez isso')} por causa de ${c.mot}.</p>
+    <p class="quip">${c.remate}</p>
+    <p class="small type">${pl(st.hints,'ajuda','ajudas')} · ${pl(st.wrong,'acusação errada','acusações erradas')}</p>
+    <div class="tools">${actions}</div>
+  </section>`;
+}
+
+function reflectHTML(c, st){
+  const labels = [...new Set([...c.pistas, ...c.test, ...c.crime].map(x => x.label))];
+  if(!st.reflect) return `<section class="sheet">
+    <p class="lbl">${tr('Um minuto de reflexão','Um minuto de reflexão')}</p>
+    <p class="q2">${tr('Que pista te desbloqueou o caso?','Que pista destravou o caso para você?')}</p>
+    <div class="chips">${labels.map(l=>`<button type="button" class="chip plain" data-reflect="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    <p class="help">Não há resposta certa. Pensar no próprio raciocínio ajuda a fixá-lo.</p>
+  </section>`;
+  const path = pathCache[c.spec.id];
+  if(!path) return `<section class="sheet"><p class="lbl">${tr('Um minuto de reflexão','Um minuto de reflexão')}</p><p class="help">${tr('A Inspetora está a reconstituir o raciocínio…','A Inspetora está reconstituindo o raciocínio…')}</p></section>`;
+  const art = l => l.startsWith('Pista') ? 'a' : 'o';
+  const where = path.steps.findIndex(s => s.labels.includes(st.reflect));
+  const chose = tr(`Escolheste ${art(st.reflect)} ${st.reflect}.`, `Você escolheu ${art(st.reflect)} ${st.reflect}.`);
+  const cmp = where >= 0 ? `${chose} No caminho da Inspetora, entra no passo ${where+1}.`
+    : `${chose} A Inspetora seguiu outro caminho, sem precisar dela. Há quase sempre mais do que uma maneira de lá chegar.`;
+  const ess = path.essential;
+  return `<section class="sheet">
+    <p class="lbl">${tr('Um minuto de reflexão','Um minuto de reflexão')}</p>
+    <p>${esc(cmp)}</p>
+    <p class="sub">O caminho da Inspetora</p>
+    <ol class="steps">${path.steps.map(s=>`<li class="${s.labels.includes(st.reflect) ? 'mine' : ''}"><b>${esc(s.labels.join(' + '))}</b>: ${s.facts.length ? s.facts.join('; ') : `risca ${s.gain} ${s.gain === 1 ? 'hipótese' : 'hipóteses'}`}.</li>`).join('')}</ol>
+    <p class="sub">Pistas indispensáveis</p>
+    <p>${ess.map(esc).join(', ')}. ${ess.length < labels.length ? tr('As outras ajudavam, mas o caso resolvia-se sem elas.','As outras ajudavam, mas o caso se resolvia sem elas.') : 'Todas eram precisas.'}</p>
+  </section>`;
+}
+function schedulePath(spec){
+  setTimeout(() => {
+    computePath(spec);
+    if(cur && curSpec() === spec){ const b = $('reflectBox'); if(b) b.innerHTML = brify(reflectHTML(getFull(spec), curSt())); }
+  }, 40);
+}
+
+function renderBadChallenge(){
+  setApp(`<div class="wrap"><nav class="topbar"><a class="back" href="#">← Casos</a><span class="no">Desafio</span></nav>
+    <section class="sheet"><p class="lbl pink">${tr('Este desafio não abre','Este desafio não abre')}</p>
+    <p>${tr('O link pode ter ficado incompleto ao ser copiado. Pede a quem to enviou que o mande outra vez.','O link pode ter ficado incompleto ao ser copiado. Peça para quem enviou mandar de novo.')}</p>
+    <div class="tools"><a class="btn" href="#desafio">${tr('Criar o meu desafio','Criar meu desafio')}</a></div></section></div>`);
+}
+
+/* ---------- school ---------- */
+function renderEscola(){
+  const seen = lessonsSeen(), mas = mastery(), techs = AGENDA[weekdayOf(TODAY)];
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="#">← Casos</a><span class="no">Escola de detetive</span></nav>
+    <header class="hero c0">
+      <span class="no">Escola de detetive</span>
+      <h1>${tr('Aprender a pensar devagar','Aprender a pensar devagar')}</h1>
+      <p>${tr('Cada dia da semana traz uma técnica. À segunda, eliminação. À terça, «se… então». À quarta, «ou… ou». À quinta, pistas sobre duas pessoas. À sexta, testemunhos em que o culpado mente. Ao fim de semana mistura-se tudo. Uma técnica fica dominada depois de 3 casos resolvidos sem ajudas.',
+             'Cada dia da semana traz uma técnica. Na segunda, eliminação. Na terça, «se… então». Na quarta, «ou… ou». Na quinta, pistas sobre duas pessoas. Na sexta, depoimentos em que o culpado mente. No fim de semana, mistura tudo. Uma técnica fica dominada depois de 3 casos resolvidos sem ajuda.')}</p>
+    </header>
+    ${TEC_ORDEM.map(id => lessonHTML(id, {today: techs.includes(id), status: mas[id] >= MASTER ? '✓ dominada' : (seen.includes(id) ? `${mas[id]}/${MASTER}` : '')})).join('')}
+  </div>`);
+}
+
+/* ---------- archive ---------- */
+function renderArquivo(){
+  const rows = [];
+  for(let d = 1; d <= ARCHIVE_DAYS; d++){
+    const k = addDays(TODAY, -d), prog = store.get(`semalibi:v3:${k}`, null);
+    rows.push({k, solved: prog && Array.isArray(prog.cases) ? prog.cases.filter(x => x.solved).length : 0});
+  }
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="#">← ${tr('Casos de hoje','Casos de hoje')}</a><span class="no">Arquivo</span></nav>
+    <header class="hero c2"><span class="no">Arquivo</span><h1>${tr('Os últimos 30 dias','Os últimos 30 dias')}</h1>
+      <p>${tr('Os casos de cada dia ficam aqui durante 30 dias. Joga-os quando te apetecer, ao teu ritmo.','Os casos de cada dia ficam aqui por 30 dias. Jogue quando quiser, no seu ritmo.')}</p></header>
+    <ul class="archive">${rows.map(r => `<li><a href="#dia-${r.k}">
+      <span class="d">${cap(DIAS[weekdayOf(r.k)])}, ${shortLabel(r.k)}</span>
+      <span class="t">${AGENDA[weekdayOf(r.k)].map(t => TECNICAS[t].curto).join(' · ')}</span>
+      <span class="s">${r.solved === 3 ? `<span class="stamp">${tr('Completo','Completo')}</span>` : `${r.solved}/3`}</span></a></li>`).join('')}</ul>
+  </div>`);
+}
+
+/* ---------- diary ---------- */
+let diaryMonth = TODAY.slice(0, 7);
+function renderDiario(){
+  const [y, m] = diaryMonth.split('-').map(Number);
+  const daysIn = new Date(y, m, 0).getDate(), offset = (new Date(y, m-1, 1).getDay() + 6) % 7;
+  const solvedBy = {};
+  hist.filter(h => h.kind === 'dia').forEach(h => { (solvedBy[h.k] = solvedBy[h.k] || new Set()).add(h.i); });
+  const cells = [];
+  for(let x = 0; x < offset; x++) cells.push('<span class="cal-e"></span>');
+  for(let d = 1; d <= daysIn; d++){
+    const k = `${y}-${pad(m)}-${pad(d)}`, cnt = solvedBy[k] ? solvedBy[k].size : 0, future = k > TODAY;
+    const href = k === TODAY ? '#' : (validPast(k) ? `#dia-${k}` : null);
+    const inner = `<span class="cal-n">${d}</span><span class="cal-dots">${[0,1,2].map(j => `<i class="${j < cnt ? 'on' : ''}"></i>`).join('')}</span>`;
+    const aria = `${d} de ${MESES[m-1]}: ${cnt} de 3`;
+    cells.push(href && !future ? `<a class="cal-d${k === TODAY ? ' today' : ''}" href="${href}" aria-label="${aria}">${inner}</a>` : `<span class="cal-d${future ? ' fut' : ''}" aria-label="${aria}">${inner}</span>`);
+  }
+  const mon = addDays(REAL_TODAY, -((fromKey(REAL_TODAY).getDay() + 6) % 7)), sun = addDays(mon, 6);
+  const week = hist.filter(h => h.d >= mon && h.d <= sun), noHelp = week.filter(h => !h.hints).length;
+  const techCount = {};
+  week.forEach(h => (h.techs || []).forEach(t => { if(t !== 'eliminacao') techCount[t] = (techCount[t] || 0) + 1; }));
+  const topTech = Object.entries(techCount).sort((a,b) => b[1] - a[1])[0];
+  const casos = k => `${k} ${k === 1 ? 'caso' : 'casos'}`;
+  const summary = week.length
+    ? tr(`Esta semana resolveste ${casos(week.length)}, ${noHelp} sem ajudas.`, `Esta semana você resolveu ${casos(week.length)}, ${noHelp} sem ajuda.`)
+      + (topTech ? tr(` A técnica que mais praticaste foi «${TECNICAS[topTech[0]].nome}».`, ` A técnica que você mais praticou foi «${TECNICAS[topTech[0]].nome}».`) : '')
+    : tr('Ainda não há casos esta semana. Sem pressa.', 'Ainda não há casos nesta semana. Sem pressa.');
+  const mas = mastery();
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="#">← Casos</a><span class="no">${tr('O meu diário','Meu diário')}</span></nav>
+    <header class="hero c1"><span class="no">${tr('O meu diário','Meu diário')}</span><h1>${tr('Devagar se vai ao longe','Devagar se vai longe')}</h1>
+      <p>${tr('Aqui não há sequências para perder. Cada dia jogado fica marcado e os outros ficam simplesmente em branco.','Aqui não há sequência para perder. Cada dia jogado fica marcado e os outros ficam simplesmente em branco.')}</p></header>
+    <section class="sheet"><p class="lbl">Esta semana</p><p>${summary}</p></section>
+    <section class="sheet">
+      <div class="cal-h"><button class="btn ghost sm" type="button" data-mes="-1" aria-label="${tr('Mês anterior','Mês anterior')}">←</button><p class="lbl">${cap(MESES[m-1])} ${y}</p><button class="btn ghost sm" type="button" data-mes="1" aria-label="${tr('Mês seguinte','Próximo mês')}">→</button></div>
+      <div class="cal-w" aria-hidden="true">${['S','T','Q','Q','S','S','D'].map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="cal">${cells.join('')}</div>
+      <p class="help">${tr('Cada ponto é um caso resolvido desse dia. Toca num dia dos últimos 30 para o jogar.','Cada ponto é um caso resolvido daquele dia. Toque num dia dos últimos 30 para jogar.')}</p>
+    </section>
+    <section class="sheet"><p class="lbl">Técnicas</p>
+      <ul class="mastery">${TEC_ORDEM.map(t => `<li><span>${TECNICAS[t].nome}</span><span class="bar"><i style="width:${Math.min(100, mas[t] / MASTER * 100)}%"></i></span><span class="type">${mas[t] >= MASTER ? 'dominada' : `${mas[t]}/${MASTER}`}</span></li>`).join('')}</ul>
+      <p class="help">${tr('Uma técnica fica dominada depois de 3 casos resolvidos sem ajudas em que ela aparece.','Uma técnica fica dominada depois de 3 casos resolvidos sem ajuda em que ela aparece.')}</p></section>
+    <section class="sheet"><p class="lbl">No total</p><p>${casos(stats.solved)} ${tr('resolvidos','resolvidos')}.</p></section>
+  </div>`);
+}
+
+/* ---------- challenge a friend ---------- */
+const draft = {rows:[{nome:'', g:'f'}, {nome:'', g:'m'}, {nome:'', g:'f'}], tema:-1, de:'', code:null};
+const challengeLink = code => location.origin + location.pathname + '#desafio-' + code;
+function syncDraft(){
+  draft.rows.forEach((r, k) => { const el = $('nm-' + k); if(el) r.nome = el.value; });
+  const t = $('temaSel'); if(t) draft.tema = +t.value;
+  const d = $('deInp'); if(d) draft.de = d.value;
+}
+function renderDesafio(){
+  const ph = ['Ana', 'Rui', 'Marta', 'Zé', 'Inês'];
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="#">← Casos</a><span class="no">${tr('Desafiar um amigo','Desafiar um amigo')}</span></nav>
+    <header class="hero c1"><span class="no">Desafio</span><h1>${tr('Põe os teus amigos no banco dos suspeitos','Coloque seus amigos no banco dos suspeitos')}</h1>
+      <p>${tr('Escreve 3 a 5 nomes. O jogo cria um caso só com essas pessoas e dá-te um link para enviares. Quantos mais nomes, mais difícil.','Escreva de 3 a 5 nomes. O jogo cria um caso só com essas pessoas e te dá um link para enviar. Quanto mais nomes, mais difícil.')}</p></header>
+    <section class="sheet"><p class="lbl">Suspeitos</p>
+      <div class="rows">${draft.rows.map((r, k) => `<div class="row">
+        <label class="sr" for="nm-${k}">Nome ${k+1}</label>
+        <input id="nm-${k}" class="inp" maxlength="20" value="${esc(r.nome)}" placeholder="${ph[k]}" autocomplete="off">
+        <div class="seg" role="group" aria-label="${tr('Tratar por','Tratar por')}">
+          <button type="button" class="chip plain" data-g="${k}" data-v="f" aria-pressed="${r.g === 'f'}">ela</button>
+          <button type="button" class="chip plain" data-g="${k}" data-v="m" aria-pressed="${r.g === 'm'}">ele</button></div>
+        ${draft.rows.length > 3 ? `<button type="button" class="x" data-rm="${k}" aria-label="${tr('Remover','Remover')} ${k+1}">×</button>` : ''}
+      </div>`).join('')}</div>
+      ${draft.rows.length < 5 ? `<div class="tools"><button type="button" class="btn ghost" id="addRow">+ ${tr('Mais um suspeito','Mais um suspeito')}</button></div>` : ''}
+      <label class="sub" for="temaSel">${tr('Cenário','Cenário')}</label>
+      <select id="temaSel" class="inp"><option value="-1">Surpresa</option>${TEMAS.map((t, k) => `<option value="${k}"${draft.tema === k ? ' selected' : ''}>${t.nome}</option>`).join('')}</select>
+      <label class="sub" for="deInp">${tr('O teu nome (opcional)','Seu nome (opcional)')}</label>
+      <input id="deInp" class="inp" maxlength="20" value="${esc(draft.de)}" autocomplete="off">
+      <div class="tools"><button class="btn" id="makeChallenge" type="button">${tr('Criar o desafio','Criar o desafio')}</button></div>
+      <p class="msg" id="chMsg" aria-live="polite"></p>
+    </section>
+    ${draft.code ? `<section class="sheet" id="chResult"><p class="lbl pink">Pronto!</p>
+      ${canPrint ? `<p>${tr('Envia este link. Quem o abrir recebe exatamente o mesmo caso.','Envie este link. Quem abrir recebe exatamente o mesmo caso.')}</p>
+        <textarea id="chLink" class="inp" readonly>${esc(challengeLink(draft.code))}</textarea>
+        <div class="tools"><button class="btn" id="copyLink" type="button">Copiar link</button><a class="btn ghost" href="#desafio-${draft.code}">${tr('Jogar já','Jogar agora')}</a></div>`
+      : `<p>${tr('Nesta pré-visualização não há link para enviar. Na versão publicada no teu site, aparece aqui um link pronto a partilhar. Para já, podes jogar o caso.','Nesta pré-visualização não há link para enviar. Na versão publicada no seu site, aparece aqui um link pronto para compartilhar. Por enquanto, você pode jogar o caso.')}</p>
+        <div class="tools"><a class="btn" href="#desafio-${draft.code}">${tr('Jogar já','Jogar agora')}</a></div>`}
+      <p class="msg" id="linkMsg" aria-live="polite"></p></section>` : ''}
+    <section class="sheet"><p class="lbl">${tr('Recebeste um desafio?','Recebeu um desafio?')}</p>
+      <label class="help" for="openInp">${tr('Cola aqui o link ou o código.','Cole aqui o link ou o código.')}</label>
+      <input id="openInp" class="inp" autocomplete="off">
+      <div class="tools"><button class="btn ghost" id="openChallenge" type="button">Abrir</button></div>
+      <p class="msg" id="openMsg" aria-live="polite"></p></section>
+  </div>`);
+}
+function makeChallenge(){
+  syncDraft();
+  const rows = draft.rows.map(r => ({nome: cleanName(r.nome), g: r.g}));
+  if(rows.some(r => !r.nome)) return msg('chMsg', tr('Falta pelo menos um nome. Preenche todas as linhas ou remove as que sobram.','Falta pelo menos um nome. Preencha todas as linhas ou remova as que sobram.'), true);
+  if(new Set(rows.map(r => r.nome.toLowerCase())).size !== rows.length) return msg('chMsg', tr('Há nomes repetidos. Cada suspeito precisa de um nome diferente.','Há nomes repetidos. Cada suspeito precisa de um nome diferente.'), true);
+  draft.rows = rows;
+  draft.code = encodeChallenge({s: Math.random().toString(36).slice(2, 8), t: draft.tema >= 0 ? draft.tema : Math.floor(Math.random() * TEMAS.length), n: rows.map(r => [r.nome, r.g === 'm' ? 1 : 0]), de: cleanName(draft.de)});
+  renderDesafio();
+  const res = $('chResult'); if(res) res.scrollIntoView({block:'center'});
+}
+function openChallengeInput(){
+  const v = ($('openInp').value || '').trim();
+  const m = /desafio-([0-9A-Za-z]+)/.exec(v) || /^([0-9A-Za-z]{8,})$/.exec(v);
+  if(m && decodeChallenge(m[1])){ location.hash = '#desafio-' + m[1]; return; }
+  msg('openMsg', tr('Não reconheço este link. Confirma que o copiaste inteiro.','Não reconheço este link. Confira se copiou inteiro.'), true);
+}
+
+/* ---------- settings, transfer code, reminder ---------- */
+function renderAjustes(){
+  const toggle = (id, on, text, help) => `<label class="toggle"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${text}${help ? `<br><span class="small">${help}</span>` : ''}</span></label>`;
+  setApp(`<div class="wrap">
+    <nav class="topbar"><a class="back" href="#">← Casos</a><span class="no">Ajustes</span></nav>
+    <section class="sheet"><p class="lbl">${tr('Língua','Idioma')}</p>
+      <div class="chips">
+        <button type="button" class="chip plain" data-lang="pt" aria-pressed="${!BR}">Português de Portugal</button>
+        <button type="button" class="chip plain" data-lang="br" aria-pressed="${BR}">Português do Brasil</button></div></section>
+    <section class="sheet"><p class="lbl">Jogo</p>
+      ${toggle('autoX', settings.auto, tr('Ao marcar uma certeza na grelha, riscar automaticamente o resto da linha e da coluna','Ao marcar uma certeza na grade, riscar automaticamente o resto da linha e da coluna'))}
+      ${toggle('adaptX', settings.adapt, tr('Adaptar a dificuldade a mim','Adaptar a dificuldade a mim'),
+        tr('Se resolves sem ajudas, os casos passam a ter menos pistas de apoio; se pedes muitas ajudas, passam a ter mais. Muda a partir do dia seguinte. Com isto ligado, os teus casos podem ser diferentes dos de outras pessoas.',
+           'Se você resolve sem ajuda, os casos passam a ter menos pistas de apoio; se pede muita ajuda, passam a ter mais. Muda a partir do dia seguinte. Com isso ligado, seus casos podem ser diferentes dos de outras pessoas.'))}</section>
+    <section class="sheet"><p class="lbl">Leitura</p>
+      ${toggle('bigX', settings.big, 'Letra grande')}
+      ${toggle('noiteX', settings.noite, tr('Modo noite: cores quentes e menos luz azul','Modo noite: cores quentes e menos luz azul'))}</section>
+    <section class="sheet"><p class="lbl">${tr('Lembrete diário','Lembrete diário')}</p>
+      <p class="help">${tr('Desligado por omissão. Cria um evento diário no calendário do teu telemóvel, à hora que escolheres. O jogo, ele próprio, nunca envia notificações.','Desligado por padrão. Cria um evento diário na agenda do seu celular, no horário que você escolher. O jogo em si nunca envia notificações.')}</p>
+      ${canPrint ? `<div class="row"><label class="sub" for="horaInp">${tr('Hora','Horário')}</label><input id="horaInp" class="inp" type="time" value="${esc(settings.hora)}" style="max-width:9rem"><button class="btn ghost" id="icsBtn" type="button">${tr('Adicionar ao calendário','Adicionar à agenda')}</button></div>`
+        : `<p class="small">${tr('Disponível na versão publicada no teu site.','Disponível na versão publicada no seu site.')}</p>`}
+      <p class="msg" id="icsMsg" aria-live="polite"></p></section>
+    <section class="sheet"><p class="lbl">${tr('Mudar de telemóvel','Trocar de celular')}</p>
+      <p class="help">${tr('O progresso fica guardado só neste aparelho. Para o levar para outro, copia o teu código e cola-o nos Ajustes do outro aparelho.','O progresso fica salvo só neste aparelho. Para levar para outro, copie seu código e cole nos Ajustes do outro aparelho.')}</p>
+      <div class="tools"><button class="btn ghost" id="exportBtn" type="button">${tr('Copiar o meu código','Copiar meu código')}</button></div>
+      <textarea id="exportBox" class="inp" hidden readonly aria-label="${tr('O teu código','Seu código')}"></textarea>
+      <label class="sub" for="importBox">${tr('Colar o código de outro aparelho','Colar o código de outro aparelho')}</label>
+      <textarea id="importBox" class="inp" spellcheck="false"></textarea>
+      <div class="tools"><button class="btn ghost" id="importBtn" type="button">Importar</button></div>
+      <p class="msg" id="trMsg" aria-live="polite"></p></section>
+  </div>`);
+}
+const b64 = bytes => { let s = ''; for(let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); };
+function exportCode(){
+  const days = {};
+  try{
+    for(let x = 0; x < localStorage.length; x++){
+      const k = localStorage.key(x), m = /^semalibi:v3:(\d{4}-\d{2}-\d{2})$/.exec(k || '');
+      if(m){ const p = store.get(k, null); if(p && Array.isArray(p.cases)) days[m[1]] = p.cases.map(cc => cc.solved ? [1, cc.hints, cc.wrong] : 0); }
+    }
+  }catch(e){}
+  return 'SA1.' + b64(new TextEncoder().encode(JSON.stringify({v:1, stats, hist, licoes: lessonsSeen(), days})));
+}
+function importCode(text){
+  const t = (text || '').trim();
+  if(!t.startsWith('SA1.')) throw new Error('code');
+  const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)), ch => ch.charCodeAt(0))));
+  if(!data || data.v !== 1) throw new Error('code');
+  const keyOf = h => `${h.kind}|${h.k}|${h.i}`, have = new Set(hist.map(keyOf));
+  let added = 0;
+  (data.hist || []).forEach(h => { if(h && typeof h.k === 'string' && !have.has(keyOf(h))){ hist.push({d:String(h.d||''), k:h.k, kind:h.kind === 'desafio' ? 'desafio' : 'dia', i:+h.i||0, n:+h.n||3, hints:+h.hints||0, wrong:+h.wrong||0, techs:Array.isArray(h.techs) ? h.techs.filter(x => TEC_ORDEM.includes(x)) : [], tema:String(h.tema||'')}); have.add(keyOf(h)); added++; } });
+  hist.sort((a,b) => a.d.localeCompare(b.d)); saveHist();
+  Object.entries(data.days || {}).forEach(([k, arr]) => {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) return;
+    const key = `semalibi:v3:${k}`, p = store.get(key, null) || {cases: LEVELS.map(blankCase)};
+    arr.slice(0, 3).forEach((v, i) => { if(Array.isArray(v) && !p.cases[i].solved){ Object.assign(p.cases[i], {solved:true, opened:true, hints:+v[1]||0, wrong:+v[2]||0}); } });
+    store.set(key, p);
+  });
+  store.set('semalibi:v1:licoes', [...new Set([...lessonsSeen(), ...(data.licoes || [])])].filter(x => TEC_ORDEM.includes(x)));
+  stats.solved = Math.max(stats.solved, +(data.stats && data.stats.solved) || 0, hist.length);
+  store.set('semalibi:v1:stats', stats);
+  Object.keys(ctxCache).forEach(k => delete ctxCache[k]);
+  return added;
+}
+function makeIcs(hora){
+  const [hh, mm] = (hora || '21:00').split(':').map(Number);
+  const start = new Date(); start.setHours(hh || 0, mm || 0, 0, 0); if(start < new Date()) start.setDate(start.getDate() + 1);
+  const f = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const title = 'Sem Álibi: os casos de hoje';
+  const desc = tr('Três mistérios à tua espera. Sem pressa.', 'Três mistérios esperando por você. Sem pressa.');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sem Alibi//PT','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    `UID:sem-alibi-${Date.now()}@sem-alibi`, `DTSTAMP:${stamp}`, `DTSTART:${f(start)}`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+    `SUMMARY:${title}`, `DESCRIPTION:${desc}`, 'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',`DESCRIPTION:${title}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function downloadIcs(){
+  const hora = ($('horaInp') && $('horaInp').value) || '21:00';
+  settings.hora = hora; saveSettings();
+  const url = URL.createObjectURL(new Blob([makeIcs(hora)], {type:'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'sem-alibi-lembrete.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  msg('icsMsg', tr('Ficheiro criado. Abre-o para juntar o lembrete ao calendário.', 'Arquivo criado. Abra para adicionar o lembrete à agenda.'));
+}
+function copyText(text, box, msgId, okText){
+  const fallback = () => { if(box){ box.hidden = false; box.value = text; box.focus(); box.select(); } msg(msgId, tr('Não consegui copiar sozinho. O texto está selecionado na caixa: copia-o.', 'Não consegui copiar sozinho. O texto está selecionado na caixa: copie.')); };
+  try{ navigator.clipboard.writeText(text).then(() => { if(box) box.hidden = true; msg(msgId, okText); }, fallback); }catch(e){ fallback(); }
+}
+
+function shareText(ctx){
+  const lines = [`Sem Álibi · ${dateLabel(ctx.key)}`];
+  ctx.prog.cases.forEach((st, i) => {
+    const how = st.solved ? (st.hints ? `✅ ${st.hints} ${st.hints === 1 ? 'ajuda' : 'ajudas'}` : tr('✅ sem ajudas', '✅ sem ajuda')) : '⬜ por resolver';
+    lines.push(`Caso ${LEVELS[i].roman} ${'🔍'.repeat(i + 1)} ${how}`);
+  });
+  if(canPrint && /^https?:$/.test(location.protocol)) lines.push(location.origin + location.pathname);
+  return brify(lines.join('\n'));
+}
+
+/* ---------- paper ---------- */
+function printCaseHTML(c){
+  const S = c.sol, m = S.m;
+  return `<article class="pcase">
+    <p class="pk">Sem Álibi · Caso nº ${c.proc} · ${c.tema.nome} · ${c.level.label}</p>
+    <h2>${c.ev.titulo}</h2>
+    <p>${caseIntro(c)}</p>
+    ${c.crime.length ? `<h3>Relatório da polícia</h3><ul>${c.crime.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    <h3>Suspeitos</h3>
+    <ul class="psus">${c.sus.map(s=>`<li>${pt(s,44)}<div><b>${s.nome}</b>. ${s.ds}<br><span class="tr">olhos ${s.olhos} · ${s.oculos?'usa óculos':'sem óculos'} · ${s.chapeu?'usa chapéu':'sem chapéu'} · mão ${s.mao}</span></div></li>`).join('')}</ul>
+    <div class="pcols">
+      <div><h3>Armas</h3><ul>${c.arm.map(a=>`<li>${a.ic} ${cap(a.nome)} (${a.peso}, ${FERIDA_CURTA[a.ferida]})</li>`).join('')}</ul></div>
+      <div><h3>Locais</h3><ul>${c.loc.map(l=>`<li>${l.ic} ${cap(l.nome)} (${TIPO[l.tipo]})</li>`).join('')}</ul></div>
+    </div>
+    ${c.test.length ? `<h3>${tr('Testemunhos','Depoimentos')}: os inocentes dizem a verdade, o culpado mente</h3><ul>${c.test.map(t=>`<li><b>${c.sus[t.who].curto}:</b> «${esc(t.text)}»</li>`).join('')}</ul>` : ''}
+    <h3>Pistas</h3>
+    <ol>${c.pistas.map(p=>`<li>${esc(p.text)}</li>`).join('')}</ol>
+    <div class="pgrid">${gridHTML(c, {grid:{}, hinted:[]})}</div>
+    <p class="pans">Quem? ________________ Com quê? ________________ Onde? ________________</p>
+    <p class="psol">Solução: ${c.sus[m].nome}, com ${c.arm[S.W[m]].nome}, ${c.loc[S.L[m]].em}.</p>
+  </article>`;
+}
+function printCases(ctx, idxs){
+  $('printArea').innerHTML = brify(idxs.map(i => printCaseHTML(getFull(ctx.specs[i]))).join(''));
+  window.print();
+}
+
+/* ---------- reading aloud ---------- */
+function speakCase(){
+  const synth = window.speechSynthesis; if(!synth) return;
+  const btn = () => { const b = $('sayBtn'); if(b) b.textContent = speaking ? '⏹ Parar a leitura' : '🔊 Ouvir o caso'; };
+  if(speaking){ synth.cancel(); speaking = false; btn(); return; }
+  const c = curCase();
+  const parts = [c.ev.titulo + '.', caseIntro(c),
+    c.crime.length ? 'Relatório da polícia. ' + c.crime.map(x=>x.text).join(' ') : '',
+    ...c.test.map(t => `${c.sus[t.who].curto} diz: ${t.text}`),
+    'Pistas.', ...c.pistas.map((p,k) => `Pista ${k+1}. ${p.text}`)].filter(Boolean).map(brify);
+  const voices = synth.getVoices();
+  const want = BR ? /^pt[-_]BR/i : /^pt[-_]PT/i;
+  const voice = voices.find(v => want.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang));
+  synth.cancel(); speaking = true; btn();
+  parts.forEach((txt, k) => {
+    const u = new SpeechSynthesisUtterance(txt); u.lang = BR ? 'pt-BR' : 'pt-PT'; if(voice) u.voice = voice; u.rate = 0.95;
+    if(k === parts.length - 1){ u.onend = () => { speaking = false; btn(); }; u.onerror = u.onend; }
+    synth.speak(u);
+  });
+}
+
+/* ================= grid logic ================= */
+function truth(c, key){
+  const [b,xs,ys] = key.split('-'); const x = +xs, y = +ys, S = c.sol;
+  if(b==='A') return S.W[x] === y;
+  if(b==='B') return S.L[x] === y;
+  return S.L[inv(S.W)[y]] === x;
+}
+function markYes(c, st, key){
+  st.grid[key] = 2;
+  if(!settings.auto) return;
+  const [b,rs,cs] = key.split('-'); const r = +rs, col = +cs;
+  for(let x=0;x<c.n;x++){
+    const k1 = `${b}-${r}-${x}`, k2 = `${b}-${x}-${col}`;
+    if(x !== col && !st.grid[k1]) st.grid[k1] = 1;
+    if(x !== r && !st.grid[k2]) st.grid[k2] = 1;
+  }
+}
+function refreshGrid(focusKey){
+  $('gridBox').innerHTML = brify(gridHTML(curCase(), curSt()));
+  if(focusKey){ const el = document.querySelector(`[data-k="${focusKey}"]`); if(el) el.focus({preventScroll:true}); }
+}
+function hint(){
+  const c = curCase(), st = curSt(), n = c.n, key = 'g' + curSpec().id;
+  const keys = [];
+  for(let x=0;x<n;x++) for(let y=0;y<n;y++){ keys.push(`A-${x}-${y}`, `B-${x}-${y}`, `C-${x}-${y}`); }
+  const wrong = keys.filter(k => { const v = st.grid[k]; return (v===2 && !truth(c,k)) || (v===1 && truth(c,k)); });
+  st.hints++; saveCtx(cur.ctx);
+  if(wrong.length){
+    refreshGrid();
+    wrong.forEach(k => { const el = document.querySelector(`[data-k="${k}"]`); if(el) el.classList.add('wrong'); });
+    setMsg('gridMsg', key, wrong.length === 1
+      ? tr('Há uma marca que não bate certo com as pistas. Está a rosa.', 'Há uma marca que não bate com as pistas. Está em rosa.')
+      : tr(`Há ${wrong.length} marcas que não batem certo com as pistas. Estão a rosa.`, `Há ${wrong.length} marcas que não batem com as pistas. Estão em rosa.`), true);
+    return;
+  }
+  const open = keys.filter(k => k[0] !== 'C' && truth(c,k) && st.grid[k] !== 2);
+  if(!open.length){ setMsg('gridMsg', key, tr('A grelha está certa e completa. Já podes acusar.', 'A grade está certa e completa. Já pode acusar.')); st.hints--; saveCtx(cur.ctx); return; }
+  const k = open[Math.floor(Math.random()*open.length)];
+  markYes(c, st, k); st.hinted = [...(st.hinted||[]), k]; saveCtx(cur.ctx); refreshGrid();
+  setMsg('gridMsg', key, tr('Marquei uma certeza a amarelo. Tenta perceber que pistas levam a ela.', 'Marquei uma certeza em amarelo. Tente entender que pistas levam a ela.'));
+}
+let clearArmed = null;
+function clearGrid(btn){
+  if(!clearArmed){
+    btn.textContent = tr('Toca outra vez para limpar', 'Toque de novo para limpar');
+    clearArmed = setTimeout(() => { clearArmed = null; btn.textContent = tr('Limpar grelha', 'Limpar grade'); }, 3000);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null;
+  const st = curSt(); st.grid = {}; st.hinted = []; saveCtx(cur.ctx); refreshGrid();
+  btn.textContent = tr('Limpar grelha', 'Limpar grade'); setMsg('gridMsg', 'g' + curSpec().id, tr('Grelha limpa.', 'Grade limpa.'));
+}
+function accuse(){
+  const c = curCase(), st = curSt(), p = st.pick, S = c.sol, ctx = cur.ctx, spec = curSpec();
+  if([p.s,p.w,p.l].some(v=>v===undefined)) return;
+  if(p.s === S.m && p.w === S.W[S.m] && p.l === S.L[S.m]){
+    st.solved = true; stats.solved++; store.set('semalibi:v1:stats', stats);
+    if(!hist.some(h => h.kind === ctx.kind && h.k === ctx.key && h.i === cur.idx)){
+      hist.push({d: REAL_TODAY, k: ctx.key, kind: ctx.kind, i: cur.idx, n: c.n, hints: st.hints, wrong: st.wrong, techs: ['eliminacao', ...spec.techs], tema: spec.tema.id});
+      saveHist();
+    }
+    saveCtx(ctx); renderCase();
+    const v = document.querySelector('.verdict'); if(v) v.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'});
+  } else {
+    st.wrong++; saveCtx(ctx);
+    setMsg('accMsg', 'a' + spec.id, (BR ? ERROS_BR : ERROS)[st.wrong % 3], true);
+  }
+}
+
+/* ================= events ================= */
+app.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if(!t) return;
+  const id = t.id;
+  if(id === 'breatheBtn') return startBreath();
+  if(id === 'shareBtn') return copyText(shareText(dayCtx(TODAY)), $('shareBox'), 'homeMsg', tr('Copiado. Cola onde quiseres: não revela as soluções.', 'Copiado. Cole onde quiser: não revela as soluções.'));
+  if(id === 'printDay' && viewCtx) return printCases(viewCtx, [0,1,2]);
+  if(t.dataset.lesson){ markLesson(t.dataset.lesson); const sec = t.closest('.lesson'); if(sec) sec.remove(); return; }
+  if(t.dataset.mes){ const [y, m] = diaryMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+t.dataset.mes), 1); diaryMonth = `${d.getFullYear()}-${pad(d.getMonth()+1)}`; return renderDiario(); }
+  if(t.dataset.lang){ if(t.dataset.lang !== settings.lang){ settings.lang = t.dataset.lang; saveSettings(); location.reload(); } return; }
+  if(t.dataset.g !== undefined){ syncDraft(); draft.rows[+t.dataset.g].g = t.dataset.v; draft.code = null; return renderDesafio(); }
+  if(t.dataset.rm !== undefined){ syncDraft(); draft.rows.splice(+t.dataset.rm, 1); draft.code = null; return renderDesafio(); }
+  if(id === 'addRow'){ syncDraft(); draft.rows.push({nome:'', g:'f'}); draft.code = null; return renderDesafio(); }
+  if(id === 'makeChallenge') return makeChallenge();
+  if(id === 'copyLink') return copyText(challengeLink(draft.code), $('chLink'), 'linkMsg', 'Link copiado.');
+  if(id === 'openChallenge') return openChallengeInput();
+  if(id === 'exportBtn') return copyText(exportCode(), $('exportBox'), 'trMsg', tr('Código copiado. Cola-o nos Ajustes do outro aparelho.', 'Código copiado. Cole nos Ajustes do outro aparelho.'));
+  if(id === 'importBtn'){
+    try{ const n = importCode($('importBox').value); msg('trMsg', tr(`Importado. Juntei ${n} ${n === 1 ? 'caso resolvido' : 'casos resolvidos'} ao teu histórico.`, `Importado. Adicionei ${n} ${n === 1 ? 'caso resolvido' : 'casos resolvidos'} ao seu histórico.`)); }
+    catch(err){ msg('trMsg', tr('Este código não é válido. Confirma que o copiaste inteiro, a começar por «SA1.».', 'Este código não é válido. Confira se copiou inteiro, começando por «SA1.».'), true); }
+    return;
+  }
+  if(id === 'icsBtn') return downloadIcs();
+  if(!cur) return;
+  const c = curCase(), st = curSt();
+  if(t.dataset.k){
+    if(st.solved) return;
+    const key = t.dataset.k, v = ((st.grid[key]||0) + 1) % 3;
+    if(v === 2) markYes(c, st, key); else if(v === 1) st.grid[key] = 1; else delete st.grid[key];
+    saveCtx(cur.ctx); refreshGrid(key); return;
+  }
+  if(t.dataset.clue !== undefined){
+    const k = +t.dataset.clue, idx = st.struck.indexOf(k);
+    if(idx >= 0) st.struck.splice(idx,1); else st.struck.push(k);
+    t.classList.toggle('struck', idx < 0); t.setAttribute('aria-pressed', String(idx < 0)); saveCtx(cur.ctx); return;
+  }
+  if(t.dataset.pick){
+    st.pick = st.pick || {}; st.pick[t.dataset.pick] = +t.dataset.v; saveCtx(cur.ctx);
+    document.querySelectorAll(`[data-pick="${t.dataset.pick}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t)));
+    const ab = $('accuseBtn'); if(ab) ab.disabled = [st.pick.s,st.pick.w,st.pick.l].some(v=>v===undefined);
+    setMsg('accMsg', 'a' + curSpec().id, '');
+    return;
+  }
+  if(id === 'sayBtn') return speakCase();
+  if(id === 'printCase') return printCases(cur.ctx, [cur.idx]);
+  if(t.dataset.reflect !== undefined){
+    st.reflect = t.dataset.reflect; saveCtx(cur.ctx);
+    const b = $('reflectBox'); if(b) b.innerHTML = brify(reflectHTML(c, st));
+    return schedulePath(curSpec());
+  }
+  if(id === 'hintBtn') return hint();
+  if(id === 'clearBtn') return clearGrid(t);
+  if(id === 'accuseBtn') return accuse();
+});
+let noteTimer = null;
+app.addEventListener('input', e => {
+  if(e.target.id === 'notes' && cur){
+    curSt().notes = e.target.value;
+    clearTimeout(noteTimer); const ctx = cur.ctx; noteTimer = setTimeout(() => saveCtx(ctx), 400);
+  }
+});
+app.addEventListener('change', e => {
+  const map = {autoX:'auto', bigX:'big', noiteX:'noite', adaptX:'adapt'};
+  const k = map[e.target.id]; if(!k) return;
+  settings[k] = e.target.checked; saveSettings(); applySettings();
+});
+window.addEventListener('hashchange', route);
+
+/* ================= breathing ================= */
+const bBox = $('breathe'), bCircle = $('bCircle'), bText = $('bText'), bCount = $('bCount');
+let bTimers = [];
+function startBreath(){
+  stopBreath(false); bBox.hidden = false; bCircle.className = 'b-circle';
+  const steps = []; for(let r=0;r<3;r++){ steps.push(['in', tr('Inspira','Inspire'), 4000, r]); steps.push(['out', tr('Expira','Expire'), 6000, r]); }
+  let t = 60;
+  steps.forEach(([cls, txt, dur, r]) => {
+    bTimers.push(setTimeout(()=>{ bCircle.className = 'b-circle ' + cls; bText.textContent = txt; bCount.textContent = `${r+1} de 3`; }, t));
+    t += dur;
+  });
+  bTimers.push(setTimeout(()=>{ bText.textContent = 'Pronto. Ao trabalho.'; bCount.textContent = ''; }, t));
+  bTimers.push(setTimeout(()=> stopBreath(true), t + 2200));
+  $('bSkip').focus();
+}
+function stopBreath(hide){ bTimers.forEach(clearTimeout); bTimers = []; if(hide !== false) bBox.hidden = true; }
+$('bSkip').addEventListener('click', ()=> stopBreath(true));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !bBox.hidden) stopBreath(true); });
+
+/* ================= start ================= */
+try{ if(new URLSearchParams(location.search).has('debug')) window.__sa = {getFull, getBase, computePath, daySpecs, dayCtx, challengeCtx, challengeSpec, encodeChallenge, decodeChallenge, TEMAS, ARMAS_GERAIS, portrait, brify, exportCode, importCode, makeIcs, hist}; }catch(e){}
+applySettings();
+route();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.self === window.top){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+})();
+</script>
+
+</body>
+</html>
