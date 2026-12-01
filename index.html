@@ -302,6 +302,23 @@ select.inp{appearance:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .logo.small-logo{font-size:clamp(34px,10vw,52px);transform:none}
 .toggle .small{display:inline-block;margin-top:2px}
+
+/* ---------- wide screens: read on the left, work on the right ---------- */
+.case-layout,.col-read,.col-work{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (min-width:1080px){
+  .wrap.wide{max-width:1240px}
+  .wrap.wide > .lesson{max-width:780px}
+  .case-layout{display:grid;grid-template-columns:minmax(0,1fr) 560px;align-items:start;gap:28px}
+  .col-work{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:2px 10px 10px 2px;scrollbar-width:thin}
+  .col-work .grid-scroll{--cs:42px !important}
+}
+@media (min-width:920px){
+  .wrap.home{max-width:1080px}
+  .wrap.home .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .wrap.home .cases li{display:flex}
+  .wrap.home .cover{flex:1;align-content:start}
+  .wrap.home .tagline{max-width:52ch}
+}
 </style>
 
 <div id="printArea" aria-hidden="true"></div>
@@ -1232,7 +1249,7 @@ function renderDay(ctx){
   const adjNote = isToday && prog.adj ? `<p class="small">${prog.adj > 0
     ? tr('Dificuldade adaptada a ti: hoje os casos têm menos pistas de apoio.','Dificuldade adaptada a você: hoje os casos têm menos pistas de apoio.')
     : tr('Dificuldade adaptada a ti: hoje os casos têm mais pistas de apoio.','Dificuldade adaptada a você: hoje os casos têm mais pistas de apoio.')}</p>` : '';
-  setApp(`<div class="wrap">
+  setApp(`<div class="wrap home">
     ${isToday ? `<header class="mast">
       <p class="kicker"><span>Os casos da Inspetora Pimenta</span><span>${dateLabel(ctx.key)}</span></p>
       <h1 class="logo">Sem Álibi</h1>
@@ -1300,9 +1317,11 @@ function renderCase(){
   const fresh = [...(seen.includes('eliminacao') ? [] : ['eliminacao']), ...c.techs.filter(t => !seen.includes(t))];
   const canSay = 'speechSynthesis' in window;
   const label = ctx.kind === 'desafio' ? (ctx.from ? `${tr('Desafio de','Desafio de')} ${ctx.from}` : tr('Desafio','Desafio')) : `Caso nº ${c.proc}`;
-  setApp(`<div class="wrap">
+  setApp(`<div class="wrap wide">
     <nav class="topbar"><a class="back" href="${ctxHome(ctx)}">← Casos</a><span class="no">${label}</span></nav>
     ${fresh.map(id => lessonHTML(id, {fresh:true})).join('')}
+    <div class="case-layout">
+    <div class="col-read">
     <header class="hero c${spec.i}">
       <span class="no">${c.tema.nome} · ${c.level.label}${c.techs.length ? ' · ' + c.techs.map(t=>TECNICAS[t].curto).join(', ') : ''}</span>
       <h1>${c.ev.titulo}</h1>
@@ -1335,6 +1354,9 @@ function renderCase(){
       <ol class="clues" id="clues">${c.pistas.map((p,k)=>`<li><button type="button" class="clue${st.struck.includes(k)?' struck':''}" data-clue="${k}" aria-pressed="${st.struck.includes(k)}"><span class="no">${k+1}</span><span class="tx">${esc(p.text)}${p.feat ? `<span class="tech">${TECNICAS[p.type].curto}</span>` : ''}</span></button></li>`).join('')}</ol>
       <p class="help">${tr('Toca numa pista para a riscar quando já a usaste.','Toque numa pista para riscá-la depois de usar.')}</p>
     </section>
+    </div>
+
+    <div class="col-work">
 
     <section class="sheet">
       <p class="lbl">${tr('Grelha de dedução','Grade de dedução')}</p>
@@ -1356,6 +1378,8 @@ function renderCase(){
       <label class="help" for="notes">${tr('Escreve aqui as tuas hipóteses. Pensar por escrito ajuda a ver o que falta.','Escreva aqui suas hipóteses. Pensar por escrito ajuda a ver o que falta.')}</label>
       <textarea id="notes" spellcheck="false" placeholder="Se ${c.sus[0].curto} esteve ${c.loc[0].em}, então…">${esc(st.notes || '')}</textarea>
     </section>
+    </div>
+    </div>
   </div>`);
   if(st.solved && st.reflect && !pathCache[spec.id]) schedulePath(spec);
 }
